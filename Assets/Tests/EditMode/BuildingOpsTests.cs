@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Assets.Scripts.Items;
 using Assets.Scripts.Hub;
 using Assets.Scripts.Progression;
 using NUnit.Framework;
@@ -71,7 +73,7 @@ namespace Tests.EditMode
         public void BadgeFor_AnOfferedLotYouCannotPayFor_ShowsTheDimmedHammer()
         {
             Assert.AreEqual(Assets.Scripts.Hub.UI.LotBadge.Build,
-                Assets.Scripts.Hub.UI.HubPresenter.BadgeFor(Lot("merchant"), HubProgress.Fresh, canPayPlacement: false));
+                Assets.Scripts.Hub.UI.HubPresenter.BadgeFor(Lot("merchant"), HubProgress.Fresh, canPayMaterials: false));
         }
 
         [Test]
@@ -446,6 +448,66 @@ namespace Tests.EditMode
 
             CollectionAssert.IsEmpty(BuildingOps.GetLevelsWithNoGrant(Town(flat)),
                 "A lot with no ladder has no rung to describe - placement speaks for itself.");
+        }
+
+        // --- Upgrade materials (the Merchant's quest-only ones, 2026-12-05) -----------------
+
+        private static ItemSO Material(string key)
+        {
+            var item = ScriptableObject.CreateInstance<ItemSO>();
+            item.Key = key;
+            item.Category = ItemCategory.Material;
+            return item;
+        }
+
+        private static BuildingSO MerchantWithMaterials(ItemSO writ, ItemSO charter)
+        {
+            var lot = Lot("merchant", maxLevel: 3);
+            lot.GoldPerUpgrade = 300;
+            lot.UpgradeMaterials = new List<BuildingUpgradeCost>
+            {
+                new BuildingUpgradeCost { Materials = new List<MaterialCost> { new MaterialCost { Material = writ, Amount = 1 } } },
+                new BuildingUpgradeCost { Materials = new List<MaterialCost> { new MaterialCost { Material = charter, Amount = 1 } } },
+            };
+            return lot;
+        }
+
+        [Test]
+        public void UpgradeMaterials_AreTheNextRungs()
+        {
+            var writ = Material("TradeWrit");
+            var charter = Material("GuildCharter");
+            var lot = MerchantWithMaterials(writ, charter);
+
+            Assert.AreSame(writ, BuildingOps.UpgradeMaterials(lot, Built("merchant", 1)).Single().Material);
+            Assert.AreSame(charter, BuildingOps.UpgradeMaterials(lot, Built("merchant", 2)).Single().Material);
+            Assert.IsEmpty(BuildingOps.UpgradeMaterials(lot, Built("merchant", 3)), "A finished lot asks for nothing.");
+            Assert.IsEmpty(BuildingOps.UpgradeMaterials(lot, HubProgress.Fresh), "An unbuilt lot pays its placement, not an upgrade.");
+        }
+
+        [Test]
+        public void UpgradeMaterials_AShortListMeansGoldOnly()
+        {
+            var lot = Lot("forge", maxLevel: 3);
+            lot.GoldPerUpgrade = 250;
+            Assert.IsEmpty(BuildingOps.UpgradeMaterials(lot, Built("forge", 1)));
+            Assert.IsEmpty(BuildingOps.UpgradeMaterials(lot, Built("forge", 2)));
+        }
+
+        [Test]
+        public void Badge_AnUpgradeTheBagsCannotCover_ShowsNoHammer()
+        {
+            var lot = MerchantWithMaterials(Material("TradeWrit"), Material("GuildCharter"));
+            Assert.AreEqual(Assets.Scripts.Hub.UI.LotBadge.Ready, Assets.Scripts.Hub.UI.HubPresenter.BadgeFor(lot, Built("merchant", 1), 1000));
+            Assert.AreEqual(Assets.Scripts.Hub.UI.LotBadge.None, Assets.Scripts.Hub.UI.HubPresenter.BadgeFor(lot, Built("merchant", 1), 1000, canPayMaterials: false));
+        }
+
+        [Test]
+        public void MerchantStock_GrowsByTwoPerLevel()
+        {
+            Assert.AreEqual(4, Assets.Scripts.Hub.MerchantUI.StockSizeFor(1));
+            Assert.AreEqual(6, Assets.Scripts.Hub.MerchantUI.StockSizeFor(2));
+            Assert.AreEqual(8, Assets.Scripts.Hub.MerchantUI.StockSizeFor(3));
         }
     }
 }

@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using Assets.Scripts.Combat;
 using Assets.Scripts.Dungeon;
 using Assets.Scripts.Enemies;
+using Assets.Scripts.Items;
 
 namespace Assets.Scripts.Hub.Quests
 {
     /// <summary>
-    /// The quest board's rules, pure (owner, 2026-11-02): three quests at a time drawn from the pool of
-    /// unlocked ones; one not yet taken can be rerolled for gold; a collected one goes back into the
-    /// pool and the slot is drawn again. Counting toward a taken quest is here too. Rewards and gold are
+    /// The quest board's rules, pure (owner, 2026-11-02): three <b>bounties</b> at a time drawn from the
+    /// pool of unlocked ones; one not yet taken can be rerolled for gold; a collected one goes back into
+    /// the pool and the slot is drawn again. <b>Quests</b> (<see cref="QuestSO.OneTime"/>, 2026-12-05) sit
+    /// on the same board on top of the three: pinned there while their conditions hold, never rerolled,
+    /// gone for good once collected. Counting toward a taken quest is here too. Rewards and gold are
     /// paid by <see cref="QuestRewards"/>; nothing here touches a file or a singleton.
     /// </summary>
     public static class QuestOps
@@ -67,7 +70,29 @@ namespace Assets.Scripts.Hub.Quests
             return save != null && quest != null && save.Board.Contains(quest.Key);
         }
 
-        /// <summary>The board's quests, in slot order (keys the catalog no longer has are skipped).</summary>
+        /// <summary>Whether a one-time quest has been collected, so it never comes back.</summary>
+        public static bool IsFinished(QuestSaveData save, QuestSO quest)
+        {
+            return save != null && quest != null && save.Finished != null && save.Finished.Contains(quest.Key);
+        }
+
+        /// <summary>How many bounties (not one-time quests) are on the board: what the three slots count.</summary>
+        public static int BountiesOnBoard(QuestSaveData save, IList<QuestSO> pool)
+        {
+            int count = 0;
+            foreach (var key in save.Board)
+            {
+                var quest = FindInPool(pool, key);
+                if (quest != null && !quest.OneTime)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>The board's quests: the one-time quests first, then the bounties in slot order (keys the
+        /// catalog no longer has are skipped).</summary>
         public static List<QuestSO> BoardQuests(QuestSaveData save, IList<QuestSO> pool)
         {
             var result = new List<QuestSO>();
@@ -75,12 +100,15 @@ namespace Assets.Scripts.Hub.Quests
             {
                 return result;
             }
-            foreach (var key in save.Board)
+            foreach (bool oneTime in new[] { true, false })
             {
-                var quest = FindInPool(pool, key);
-                if (quest != null)
+                foreach (var key in save.Board)
                 {
-                    result.Add(quest);
+                    var quest = FindInPool(pool, key);
+                    if (quest != null && quest.OneTime == oneTime)
+                    {
+                        result.Add(quest);
+                    }
                 }
             }
             return result;
@@ -94,16 +122,30 @@ namespace Assets.Scripts.Hub.Quests
         /// every run of the campaign; null skips the doability check.
         /// </summary>
         public static bool FillBoard(QuestSaveData save, IList<QuestSO> pool, ICollection<string> completedRuns,
-            Func<int, int> pick, IList<RunDefinitionSO> runs = null)
+            Func<int, int> pick, IList<RunDefinitionSO> runs = null, Func<ItemSO, bool> owns = null)
         {
             if (save == null || pool == null)
             {
                 return false;
             }
             int before = save.Board.Count;
+            if (save.Finished == null)
+            {
+                save.Finished = new List<string>();
+            }
             bool changed = save.Board.RemoveAll(k => FindInPool(pool, k) == null) > 0;
             changed |= DropUndoable(save, pool, completedRuns, runs);
-            while (save.Board.Count < BoardSize)
+            // The one-time quests whose moment has come are pinned on top of the three bounties.
+            foreach (var quest in pool)
+            {
+                if (quest != null && quest.OneTime && !string.IsNullOrEmpty(quest.Key) && !save.Board.Contains(quest.Key)
+                    && !IsFinished(save, quest) && quest.Unlocked(completedRuns, owns) && IsDoable(quest, runs, completedRuns))
+                {
+                    save.Board.Add(quest.Key);
+                    changed = true;
+                }
+            }
+            while (BountiesOnBoard(save, pool) < BoardSize)
             {
                 var candidates = Drawable(save, pool, completedRuns, null, runs);
                 if (candidates.Count == 0)
@@ -122,7 +164,7 @@ namespace Assets.Scripts.Hub.Quests
         public static bool Reroll(QuestSaveData save, IList<QuestSO> pool, ICollection<string> completedRuns,
             QuestSO quest, Func<int, int> pick, IList<RunDefinitionSO> runs = null)
         {
-            if (!IsOnBoard(save, quest) || StateOf(save, quest) != QuestState.Offered)
+            if (!IsOnBoard(save, quest) || StateOf(save, quest) != QuestState.Offered || quest.OneTime)
             {
                 return false;
             }
@@ -139,7 +181,7 @@ namespace Assets.Scripts.Hub.Quests
         public static bool CanReroll(QuestSaveData save, IList<QuestSO> pool, ICollection<string> completedRuns, QuestSO quest,
             IList<RunDefinitionSO> runs = null)
         {
-            return IsOnBoard(save, quest) && StateOf(save, quest) == QuestState.Offered
+            return IsOnBoard(save, quest) && StateOf(save, quest) == QuestState.Offered && !quest.OneTime
                 && Drawable(save, pool, completedRuns, quest, runs).Count > 0;
         }
 
@@ -205,6 +247,40 @@ namespace Assets.Scripts.Hub.Quests
             return Advance(save, quests, q => q.Counts(enemyKey, traits, onRevisit));
         }
 
+        /// <summary>
+        /// Every <see cref="QuestKind.ObtainItem"/> quest on the board whose item the party owns is done: ready to
+        /// collect, taken or not (the altar is in the dungeon, the board in town - nobody should have to
+        /// accept a quest to have finished it). Returns whether anything changed.
+        /// </summary>
+        public static bool RecordOwned(QuestSaveData save, IList<QuestSO> pool, Func<ItemSO, bool> owns)
+        {
+            if (save == null || pool == null || owns == null)
+            {
+                return false;
+            }
+            bool changed = false;
+            foreach (var quest in BoardQuests(save, pool))
+            {
+                if (quest.Kind != QuestKind.ObtainItem || quest.TargetItem == null || !owns(quest.TargetItem))
+                {
+                    continue;
+                }
+                var progress = Find(save, quest);
+                if (progress == null)
+                {
+                    save.Quests.Add(new QuestProgress { Key = quest.Key, State = QuestState.Ready, Count = quest.Count });
+                    changed = true;
+                }
+                else if (progress.State != QuestState.Ready)
+                {
+                    progress.State = QuestState.Ready;
+                    progress.Count = quest.Count;
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
         /// <summary>The party fell, or the stairs were taken: counts toward every taken quest of that kind.</summary>
         public static bool RecordEvent(QuestSaveData save, IEnumerable<QuestSO> quests, QuestKind kind)
         {
@@ -212,8 +288,9 @@ namespace Assets.Scripts.Hub.Quests
         }
 
         /// <summary>
-        /// Marks a finished quest collected: it leaves the board and its progress is dropped, so it can be
-        /// drawn again later. The caller pays the reward (and refills the board) when this returns true.
+        /// Marks a finished quest collected: it leaves the board and its progress is dropped. A bounty can be
+        /// drawn again later; a one-time quest is recorded in <see cref="QuestSaveData.Finished"/> and never
+        /// comes back. The caller pays the reward (and refills the board) when this returns true.
         /// </summary>
         public static bool Claim(QuestSaveData save, QuestSO quest)
         {
@@ -224,6 +301,18 @@ namespace Assets.Scripts.Hub.Quests
             }
             save.Quests.Remove(progress);
             save.Board.Remove(quest.Key);
+            if (quest.OneTime)
+            {
+                if (save.Finished == null)
+                {
+                    save.Finished = new List<string>();
+                }
+                if (!save.Finished.Contains(quest.Key))
+                {
+                    save.Finished.Add(quest.Key);
+                }
+                return true;
+            }
             save.Completed++;
             save.Cooldowns.RemoveAll(c => c == null || c.Key == quest.Key || save.Completed >= c.FreeAt);
             save.Cooldowns.Add(new QuestCooldown { Key = quest.Key, FreeAt = save.Completed + CooldownCollections });
@@ -281,7 +370,7 @@ namespace Assets.Scripts.Hub.Quests
             var result = new List<QuestSO>();
             foreach (var quest in pool)
             {
-                if (quest != null && !string.IsNullOrEmpty(quest.Key) && quest != leaving
+                if (quest != null && !quest.OneTime && !string.IsNullOrEmpty(quest.Key) && quest != leaving
                     && !save.Board.Contains(quest.Key) && !OnCooldown(save, quest) && quest.Unlocked(completedRuns)
                     && IsDoable(quest, runs, completedRuns))
                 {

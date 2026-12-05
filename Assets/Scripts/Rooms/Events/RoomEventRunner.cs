@@ -64,7 +64,8 @@ namespace Assets.Scripts.Rooms.Events
             ApplyEffects(outcome, party, actingHero, afflictions, report);
             ApplyCure(outcome, afflictions, report);
             ApplyAllStats(outcome, party, actingHero, afflictions, report);
-            ApplyGold(outcome, report);
+            ApplyGold(outcome, party, report);
+            ApplyInfusion(outcome, report);
             ApplyXp(outcome, party, report);
             ApplyCharges(outcome, report);
             ApplyRunStatLoss(outcome, actingHero, afflictions, report);
@@ -96,10 +97,22 @@ namespace Assets.Scripts.Rooms.Events
             {
                 lines.Add(Loc.Format("event-text.report.paid-gold", ("amount", option.GoldCost)));
             }
-            if (option.RequiredItem != null && InventoryManager.HasInstance
+            if (option.RequiredItem != null && !option.KeepsRequiredItem && InventoryManager.HasInstance
                 && InventoryManager.Instance.RemoveOne(option.RequiredItem, ItemRemovalReason.Used))
             {
                 lines.Add(Loc.Format("event-text.report.used-item", ("item", option.RequiredItem.DisplayName)));
+            }
+            if (option.RequiredMaterials != null && option.RequiredMaterials.Count > 0 && InventoryManager.HasInstance
+                && InventoryManager.Instance.SpendMaterials(option.RequiredMaterials))
+            {
+                foreach (var cost in option.RequiredMaterials)
+                {
+                    if (cost != null && cost.IsValid)
+                    {
+                        lines.Add(Loc.Format("event-text.report.spent-material",
+                            ("amount", cost.Amount), ("item", cost.Material.DisplayName)));
+                    }
+                }
             }
             return lines;
         }
@@ -298,15 +311,29 @@ namespace Assets.Scripts.Rooms.Events
         //  REWARDS AND COSTS
         // ============================================================
 
-        private void ApplyGold(RoomEventOutcome outcome, RoomEventOutcomeReport report)
+        private void ApplyInfusion(RoomEventOutcome outcome, RoomEventOutcomeReport report)
+        {
+            if (outcome.InfusesItem == null || outcome.InfusesItem.InfusesInto == null || !InventoryManager.HasInstance)
+            {
+                return;
+            }
+            if (InventoryManager.Instance.Infuse(outcome.InfusesItem))
+            {
+                report.Lines.Add(Loc.Format("event-text.report.infused",
+                    ("item", outcome.InfusesItem.DisplayName), ("result", outcome.InfusesItem.InfusesInto.DisplayName)));
+            }
+        }
+
+        private void ApplyGold(RoomEventOutcome outcome, Party party, RoomEventOutcomeReport report)
         {
             if (outcome.Gold <= 0 || !MetaProgressManager.HasInstance)
             {
                 return;
             }
 
-            MetaProgressManager.Instance.AddPendingGold(outcome.Gold, EconomySource.RoomEvent);
-            report.Lines.Add(Loc.Format("event-text.report.gold", ("amount", outcome.Gold)));
+            int gold = GoldFind.ForParty(outcome.Gold, party);
+            MetaProgressManager.Instance.AddPendingGold(gold, EconomySource.RoomEvent);
+            report.Lines.Add(Loc.Format("event-text.report.gold", ("amount", gold)));
         }
 
         private void ApplyXp(RoomEventOutcome outcome, Party party, RoomEventOutcomeReport report)

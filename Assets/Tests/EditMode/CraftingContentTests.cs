@@ -220,6 +220,9 @@ namespace Tests.EditMode
                 }
             }
 
+            // An item an altar makes out of another (ItemSO.InfusesInto - the Robe of Awakened Potential).
+            named.UnionWith(AllItems().Where(i => i.InfusesInto != null).Select(i => i.InfusesInto));
+
             var orphans = AllItems().Where(i => i.DropOnly && !named.Contains(i)).Select(i => i.name).ToList();
             CollectionAssert.IsEmpty(orphans, "Drop-only item(s) nothing drops: " + string.Join(", ", orphans));
             var both = AllItems().Where(i => i.DropOnly && i.CraftOnly).Select(i => i.name).ToList();

@@ -46,7 +46,8 @@ namespace Assets.Scripts.Rooms.Events
         None = 0,
         NeedsItem = 1,
         NeedsConsumable = 2,
-        NeedsGold = 3
+        NeedsGold = 3,
+        NeedsMaterials = 4
     }
 
     /// <summary>
@@ -58,7 +59,8 @@ namespace Assets.Scripts.Rooms.Events
     public static class RoomEventResolver
     {
         /// <summary>What stands in the way of choosing <paramref name="option"/>, if anything.</summary>
-        public static OptionBlock BlockOf(RoomEventOption option, bool hasRequiredItem, bool hasConsumable, int pendingGold)
+        public static OptionBlock BlockOf(RoomEventOption option, bool hasRequiredItem, bool hasConsumable, int pendingGold,
+            bool hasMaterials = true)
         {
             if (option == null)
             {
@@ -67,6 +69,10 @@ namespace Assets.Scripts.Rooms.Events
             if (option.RequiredItem != null && !hasRequiredItem)
             {
                 return OptionBlock.NeedsItem;
+            }
+            if (option.RequiredMaterials != null && option.RequiredMaterials.Count > 0 && !hasMaterials)
+            {
+                return OptionBlock.NeedsMaterials;
             }
             if (option.NeedsConsumable && !hasConsumable)
             {

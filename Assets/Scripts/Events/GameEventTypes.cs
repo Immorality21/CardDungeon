@@ -74,7 +74,9 @@ namespace Assets.Scripts.Events
         /// <summary>Taken by a room event.</summary>
         Lost,
         /// <summary>Worked into a new item at the Forge - a recipe's base item.</summary>
-        Crafted
+        Crafted,
+        /// <summary>Turned into what it becomes at an altar of infusion (<c>ItemSO.InfusesInto</c>).</summary>
+        Infused
     }
 
     /// <summary>Items left the inventory. Raised by <c>InventoryManager</c>'s spending paths.</summary>

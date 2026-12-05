@@ -90,6 +90,14 @@ namespace Assets.Scripts.Rooms.Events
                  "Rows left at StatType.None are ignored.")]
         public List<UnitStat> SpawnRequirements = new List<UnitStat>();
 
+        [Tooltip("-1: any visit. 0 or more: only placed on a revisit at this Fear level or higher - the Altar " +
+                 "of Infusion waits for the Sealed Archive at Fear 1.")]
+        [Min(-1)] public int MinRevisitFear = -1;
+
+        [Tooltip("Only placed while the party owns this item, worn or carried: an altar that works one " +
+                 "thing is not there for anyone without it. Empty: no condition.")]
+        public Items.ItemSO SpawnNeedsItem;
+
         [Tooltip("The stat value at which a check is an even bet. Above it the party is favoured, " +
                  "below it they are not - and a party under half this cannot read the odds at all.")]
         public int Difficulty = 8;

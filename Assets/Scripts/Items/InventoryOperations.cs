@@ -13,6 +13,50 @@ namespace Assets.Scripts.Items
     /// </summary>
     public static class InventoryOperations
     {
+        /// <summary>
+        /// Turns one owned copy of <paramref name="from"/> into <paramref name="to"/> (an altar of infusion).
+        /// A worn copy goes first and the result stays worn, in the same slot, when it fits it and the
+        /// wearer may wear it; otherwise the result goes into the bags. The entry is reused, so what the
+        /// item has counted (<see cref="ItemGrowth"/>) carries over. Returns the changed entry, or null
+        /// when no copy is owned.
+        /// </summary>
+        public static ItemSaveData Infuse(IList<ItemSaveData> items, ItemSO from, ItemSO to)
+        {
+            if (items == null || from == null || to == null || string.IsNullOrEmpty(from.Key) || string.IsNullOrEmpty(to.Key))
+            {
+                return null;
+            }
+            ItemSaveData entry = null;
+            foreach (var candidate in items)
+            {
+                if (candidate != null && candidate.ItemKey == from.Key && candidate.Quantity > 0
+                    && (entry == null || (string.IsNullOrEmpty(entry.EquippedSlot) && !string.IsNullOrEmpty(candidate.EquippedSlot))))
+                {
+                    entry = candidate;
+                }
+            }
+            if (entry == null)
+            {
+                return null;
+            }
+            if (entry.Quantity > 1)
+            {
+                // A stacked copy: split one off rather than turn the whole stack.
+                entry.Quantity--;
+                entry = new ItemSaveData { ItemKey = from.Key, Quantity = 1 };
+                items.Add(entry);
+            }
+            entry.ItemKey = to.Key;
+            bool keepsSlot = !string.IsNullOrEmpty(entry.EquippedSlot) && to.Category == ItemCategory.Equipment
+                && to.SlotType == from.SlotType && to.CanBeWornBy(entry.EquippedHeroKey);
+            if (!keepsSlot)
+            {
+                entry.EquippedSlot = null;
+                entry.EquippedHeroKey = null;
+            }
+            return entry;
+        }
+
         /// <summary>How many of <paramref name="item"/> are in <paramref name="items"/>, loose or worn
         /// (a stack counts its quantity).</summary>
         public static int CopiesOwned(ItemSO item, IList<ItemSaveData> items)

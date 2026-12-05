@@ -268,7 +268,22 @@ namespace Assets.Scripts.Rooms
             return Events.RoomEventResolver.BlockOf(option,
                 inventory != null && inventory.Holds(option.RequiredItem),
                 inventory != null && inventory.HasAnyConsumable(),
-                MetaProgressManager.HasInstance ? MetaProgressManager.Instance.PendingRunGold : 0);
+                MetaProgressManager.HasInstance ? MetaProgressManager.Instance.PendingRunGold : 0,
+                inventory != null && inventory.CanAfford(option.RequiredMaterials));
+        }
+
+        /// <summary>"2 Hex Silk, 1 Sealing Wax": a material price, for a greyed-out choice's tag.</summary>
+        private static string MaterialsText(List<MaterialCost> costs)
+        {
+            var parts = new List<string>();
+            foreach (var cost in costs)
+            {
+                if (cost != null && cost.IsValid)
+                {
+                    parts.Add(Loc.Format("room.event.material-amount", ("amount", cost.Amount), ("item", cost.Material.DisplayName)));
+                }
+            }
+            return string.Join(", ", parts);
         }
 
         /// <summary>What a greyed-out choice is waiting for, in its right-hand tag.</summary>
@@ -280,6 +295,8 @@ namespace Assets.Scripts.Rooms
                     return Loc.Format("room.event.tag.needs-item", ("item", option.RequiredItem.DisplayName));
                 case Events.OptionBlock.NeedsConsumable:
                     return Loc.Get("room.event.tag.needs-consumable");
+                case Events.OptionBlock.NeedsMaterials:
+                    return Loc.Format("room.event.tag.needs-materials", ("materials", MaterialsText(option.RequiredMaterials)));
                 default:
                     return Loc.Format("room.event.tag.needs-gold", ("amount", option.GoldCost));
             }
@@ -664,7 +681,8 @@ namespace Assets.Scripts.Rooms
             }
 
 
-            int gold = RoomKindRewards.TreasureGold(DungeonManager.RunLevelIndex);
+            int gold = GoldFind.ForParty(RoomKindRewards.TreasureGold(DungeonManager.RunLevelIndex),
+                GameManager.HasInstance ? GameManager.Instance.Party : null);
             if (gold > 0)
             {
                 // Pending, not banked: cache gold is forfeited on death exactly like a kill's, so

@@ -839,18 +839,10 @@ namespace Assets.Scripts.Progression
         // --- The campfire's XP split (what a campfire level grants) ---
 
         /// <summary>
-        /// The split the player has chosen, filtered through what their campfire actually offers.
-        /// Always read this rather than the raw save field — a save can name a mode the town cannot
-        /// grant, and the wrong failure is a party quietly running a mode it never unlocked.
+        /// The split the player has chosen. Every split is free since 2026-12-05 (the campfire's levels
+        /// tell combos now, <see cref="Hub.CampfireOps"/>), so the stored choice is the one in force.
         /// </summary>
         public XpSplitMode GetXpSplitMode()
-        {
-            return Hub.CampfireOps.EffectiveMode(
-                Hub.HubState.LevelOf(Hub.HubService.Party), _saveData.XpSplitMode);
-        }
-
-        /// <summary>The raw stored choice, for the campfire screen that is about to change it.</summary>
-        public XpSplitMode GetStoredXpSplitMode()
         {
             return _saveData.XpSplitMode;
         }

@@ -3,6 +3,16 @@
 What has shipped, newest first, moved out of `docs/NEXT_STEPS.md` on 2026-11-14 so the index stays short. Add a
 line here when something ships; the reasoning lives in the plan files, `docs/BALANCING.md` and the subsystem guides.
 
+- **The Prospector's set and the Robe of Hidden Potential** (2026-12-05) — the Hub and Room Events guides. Unique,
+  Merchant-level-gated gear (`ItemSO.Unique`, `MerchantLevel`), set gold find (`GoldFind`); item quests
+  (`QuestKind.ObtainItem`, `QuestSO.RequiredItem`), the Altar of Infusion (`MinRevisitFear`, `SpawnNeedsItem`,
+  `RequiredMaterials`, `InfusesItem`/`InfusesInto`).
+- **The Merchant's ladder and one-time quests** (2026-12-05) — the Hub guide, `docs/plans/HUB.md` §7. Merchant Lv 2/3
+  (stock 4 → 6 → 8) for gold and a unique material per rung (`BuildingSO.UpgradeMaterials`); `QuestSO.OneTime` quests
+  pinned on the tavern board beside the bounties (The Bone Road, The Ash Caravan), each paying one rung's material.
+- **The campfire tells combos** (2026-12-05) — the Hub guide, `docs/plans/HUB.md` §7e. The XP splits are free; a
+  campfire level tells which abilities combine (Lv 2 the marching party, Lv 3 the roster; `CampfireComboOps`,
+  `CampfireComboTests`), a combo never set off named "???".
 - **Ability charge nodes and the Echo Stone** (2026-12-05) — the Heroes and Hub guides. +1 charge spurs off most
   abilities on every grid, priced in XP and Echo Stones (1-5 by depth); the Echo Stone is a quest-only material,
   1-3 per tavern quest (`QuestSO.RewardMaterial`), guarded by `MaterialContentTests.TheEchoStone_ComesOnlyFromQuests`.

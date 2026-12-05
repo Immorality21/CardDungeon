@@ -121,5 +121,9 @@ namespace Assets.Scripts.Rooms.Events
                  "the party already owns is never placed (RoomEventSpawn.GrantsOnlyOwnedHeroes), so " +
                  "a failed attempt leaves the door open for a later run and a success closes it.")]
         public HeroSO JoinsHero;
+
+        [Tooltip("Optional: one owned copy of this item becomes its Infuses Into, worn where it was worn - " +
+                 "the Altar of Infusion's robe.")]
+        public ItemSO InfusesItem;
     }
 }

@@ -27,6 +27,8 @@ MonoBehaviour:
   RoomEvents:
   - Event: {fileID: 11400000, guid: 3ee0344fb8ae2663633707634548482a, type: 2}
     ChancePercent: 1
+  - Event: {fileID: 11400000, guid: 809ff0b25acc4d3e9173a5f25cc29a61, type: 2}
+    ChancePercent: 8
   - Event: {fileID: 11400000, guid: b731fb0552a046489a7988e04a9a52fc, type: 2}
     ChancePercent: 10
   - Event: {fileID: 11400000, guid: bcde414097f3871e5fdfe308907624ae, type: 2}

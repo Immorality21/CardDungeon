@@ -30,8 +30,9 @@ namespace Assets.Scripts.Hub
     ///
     /// <para><b>The slot purchase was removed on 2026-09-17</b> - the party is four wide from the
     /// start and what paces it is the roster, not gold (see <see cref="PartySlots"/>). What the fire
-    /// sells instead is <b>how the XP is divided</b>: the same question one step further on, and the
-    /// one thing a campfire level grants (<see cref="CampfireOps"/>). Operates on a VisualElement
+    /// lets the player choose <b>how the XP is divided</b> (free since 2026-12-05), and a campfire
+    /// level tells <b>which abilities combine</b>: within the party at level 2, across the roster at
+    /// level 3 (<see cref="CampfireOps"/>, <see cref="CampfireComboOps"/>). Operates on a VisualElement
     /// subtree owned by the menu's UIDocument - not a MonoBehaviour, same as the merchant.</para>
     ///
     /// <para><b>Laid out on the inventory's frame since 2026-09-30</b> (menu review):
@@ -420,6 +421,8 @@ namespace Assets.Scripts.Hub
                 _detailBody.Add(MakeLabel(Loc.Format("hub.camp.carried-line", ("name", name), ("charges", charges)), "cd-inv-detail__line"));
             }
 
+            AddCombos(hero, owned, fieldedKeys);
+
             if (seat == 0)
             {
                 _detailBody.Add(MakeLabel(Loc.Get("hub.camp.leader-note"),
@@ -481,22 +484,110 @@ namespace Assets.Scripts.Hub
             }
         }
 
+        // --- What the fire tells: combos (campfire levels 2 and 3) ---------------------------
+
         /// <summary>
-        /// The campfire's XP split: three modes stacked, the chosen one filled in.
+        /// The combos the chosen hero can set off, with whom, and with which abilities - what a campfire
+        /// level buys (<see cref="CampfireOps.ComboReachFor"/>). Level 2 pairs them with the party
+        /// marching out, level 3 with every hero owned. Below level 2 one line says what raising the
+        /// fire would tell, the same bargain a dimmed upgrade makes elsewhere.
         ///
-        /// <para>A mode the fire cannot grant yet is shown <b>dimmed, naming the level that would
-        /// buy it</b> rather than hidden - the same bargain the Ability Forge makes, and the reason
-        /// a disabled button here never reads as a bug. The chosen mode stays enabled so the
-        /// keyboard cursor can land on it.</para>
+        /// <para>A combo never yet set off keeps its name hidden ("???"): the fire tells which abilities
+        /// go together, and finding out what they do is still the fight's. Mystery over hand-holding.</para>
         /// </summary>
+        private void AddCombos(HeroSO hero, List<HeroSO> owned, List<string> fieldedKeys)
+        {
+            var reach = CampfireOps.ComboReachFor(HubState.LevelOf(HubService.Party));
+            _detailBody.Add(BestiaryLineView.Section(Loc.Get("hub.camp.section.combos")));
+            if (reach == ComboReach.None)
+            {
+                _detailBody.Add(MakeLabel(Loc.Format("hub.camp.combos.locked", ("level", CampfireOps.PartyCombosLevel)),
+                    "cd-inv-detail__note"));
+                return;
+            }
+            if (!MagicComboCatalog.HasInstance || !MagicCatalog.HasInstance)
+            {
+                return;
+            }
+
+            // The partners in roster order, the hero first, so their own pairs lead the list.
+            var partners = new List<string> { hero.SaveKey };
+            var abilities = new List<OwnedAbility>();
+            foreach (var other in owned)
+            {
+                if (other == null)
+                {
+                    continue;
+                }
+                bool reachable = reach == ComboReach.Roster || fieldedKeys.Contains(other.SaveKey) || other.SaveKey == hero.SaveKey;
+                if (!reachable)
+                {
+                    continue;
+                }
+                if (!partners.Contains(other.SaveKey))
+                {
+                    partners.Add(other.SaveKey);
+                }
+                foreach (var known in SphereGridOps.KnownMagicForNodes(other.SphereGrid, NodesOf(other)))
+                {
+                    var magic = MagicCatalog.Instance.GetMagic(known.Key);
+                    if (magic != null)
+                    {
+                        abilities.Add(new OwnedAbility(other.SaveKey, magic));
+                    }
+                }
+            }
+
+            var combos = new List<MagicComboSO>(MagicComboCatalog.Instance.AllCombos);
+            var found = CampfireComboOps.Find(hero.SaveKey, abilities, partners, combos);
+            if (found.Count == 0)
+            {
+                _detailBody.Add(MakeLabel(reach == ComboReach.Roster
+                    ? Loc.Get("hub.camp.combos.none-roster")
+                    : Loc.Get("hub.camp.combos.none-party"), "cd-inv-detail__line"));
+                return;
+            }
+
+            foreach (var entry in found)
+            {
+                string name = MetaProgressManager.Instance.IsComboDiscovered(entry.Combo.Key)
+                    ? entry.Combo.ComboName
+                    : Loc.Get("hub.camp.combos.unknown");
+                string line;
+                if (entry.PartnerKey == hero.SaveKey)
+                {
+                    line = Loc.Format("hub.camp.combos.self", ("combo", name), ("abilities", Names(entry.Mine)));
+                }
+                else
+                {
+                    var partner = FindOwned(owned, entry.PartnerKey);
+                    string partnerName = partner != null ? partner.DisplayName : entry.PartnerKey;
+                    line = Loc.Format(fieldedKeys.Contains(entry.PartnerKey) ? "hub.camp.combos.with" : "hub.camp.combos.with-resting",
+                        ("combo", name), ("mine", Names(entry.Mine)), ("hero", partnerName), ("theirs", Names(entry.Theirs)));
+                }
+                _detailBody.Add(MakeLabel(line, "cd-inv-detail__line"));
+            }
+        }
+
+        private static string Names(List<MagicSO> abilities)
+        {
+            var names = new List<string>();
+            foreach (var magic in abilities)
+            {
+                names.Add(magic.DisplayName);
+            }
+            return string.Join(" / ", names);
+        }
+
+        /// <summary>The campfire's XP split: three modes stacked, the chosen one filled in. All three
+        /// are free since 2026-12-05.</summary>
         private void RefreshSplitControls(List<string> fieldedKeys)
         {
-            int campfireLevel = HubState.LevelOf(HubService.Party);
             var chosen = MetaProgressManager.Instance.GetXpSplitMode();
 
-            PaintModeButton(_splitEvenButton, XpSplitMode.Even, chosen, campfireLevel, 1);
-            PaintModeButton(_splitMentorButton, XpSplitMode.Mentor, chosen, campfireLevel, 2);
-            PaintModeButton(_splitCatchUpButton, XpSplitMode.CatchUp, chosen, campfireLevel, 3);
+            PaintModeButton(_splitEvenButton, XpSplitMode.Even, chosen);
+            PaintModeButton(_splitMentorButton, XpSplitMode.Mentor, chosen);
+            PaintModeButton(_splitCatchUpButton, XpSplitMode.CatchUp, chosen);
 
             // Only Mentor needs a name attached to it; CatchUp picks its own, fresh, every award.
             bool needsFocus = chosen == XpSplitMode.Mentor;
@@ -513,19 +604,14 @@ namespace Assets.Scripts.Hub
             SetText(_splitDescLabel, CampfireOps.Describe(chosen));
         }
 
-        private static void PaintModeButton(Button button, XpSplitMode mode, XpSplitMode chosen,
-                                            int campfireLevel, int levelNeeded)
+        private static void PaintModeButton(Button button, XpSplitMode mode, XpSplitMode chosen)
         {
             if (button == null)
             {
                 return;
             }
 
-            bool offered = CampfireOps.Offers(campfireLevel, mode);
-            button.text = !offered
-                ? Loc.Format("hub.camp.mode-needs-level", ("mode", CampfireOps.Label(mode)), ("level", levelNeeded))
-                : chosen == mode ? Loc.Format("hub.camp.mode-chosen", ("mode", CampfireOps.Label(mode))) : CampfireOps.Label(mode);
-            button.SetEnabled(offered);
+            button.text = chosen == mode ? Loc.Format("hub.camp.mode-chosen", ("mode", CampfireOps.Label(mode))) : CampfireOps.Label(mode);
             button.EnableInClassList("cd-camp-mode--chosen", chosen == mode);
         }
 
@@ -627,12 +713,6 @@ namespace Assets.Scripts.Hub
 
         private void ChooseMode(XpSplitMode mode)
         {
-            int campfireLevel = HubState.LevelOf(HubService.Party);
-            if (!CampfireOps.Offers(campfireLevel, mode))
-            {
-                SetFeedback(Loc.Get("hub.camp.feedback.too-small"));
-                return;
-            }
             if (MetaProgressManager.Instance.GetXpSplitMode() == mode)
             {
                 return;

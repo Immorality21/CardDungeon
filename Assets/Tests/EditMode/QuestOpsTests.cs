@@ -69,6 +69,71 @@ namespace Tests.EditMode
             CollectionAssert.AllItemsAreUnique(save.Board);
         }
 
+        // --- One-time quests beside the bounties (2026-12-05) ---------------------------------
+
+        private QuestSO OneTime(string key, params string[] runs)
+        {
+            var quest = Quest(key, 1, QuestKind.KillCount, runs);
+            quest.OneTime = true;
+            return quest;
+        }
+
+        [Test]
+        public void FillBoard_PinsAnUnlockedOneTimeQuest_OnTopOfThreeBounties()
+        {
+            var story = OneTime("Story");
+            var pool = new List<QuestSO> { Quest("A"), story, Quest("B"), Quest("C"), Quest("D") };
+            var save = new QuestSaveData();
+
+            QuestOps.FillBoard(save, pool, NoRuns, First);
+
+            CollectionAssert.Contains(save.Board, "Story");
+            Assert.AreEqual(QuestOps.BoardSize, QuestOps.BountiesOnBoard(save, pool), "The quest takes no bounty's slot.");
+            Assert.AreSame(story, QuestOps.BoardQuests(save, pool)[0], "Quests are listed first.");
+        }
+
+        [Test]
+        public void FillBoard_ALockedOneTimeQuest_WaitsForItsPointInTheCampaign()
+        {
+            var pool = new List<QuestSO> { OneTime("Story", "Catacombs"), Quest("A") };
+            var save = new QuestSaveData();
+
+            QuestOps.FillBoard(save, pool, NoRuns, First);
+            CollectionAssert.DoesNotContain(save.Board, "Story");
+
+            QuestOps.FillBoard(save, pool, new[] { "Catacombs" }, First);
+            CollectionAssert.Contains(save.Board, "Story");
+        }
+
+        [Test]
+        public void AOneTimeQuest_IsNeverRerolled_NorDrawnAsABounty()
+        {
+            var story = OneTime("Story");
+            var pool = new List<QuestSO> { story, Quest("A"), Quest("B") };
+            var save = new QuestSaveData();
+            QuestOps.FillBoard(save, pool, NoRuns, First);
+
+            Assert.IsFalse(QuestOps.CanReroll(save, pool, NoRuns, story));
+            Assert.IsFalse(QuestOps.Reroll(save, pool, NoRuns, story, First));
+            Assert.AreEqual(1, save.Board.Count(k => k == "Story"));
+        }
+
+        [Test]
+        public void ACollectedOneTimeQuest_NeverComesBack()
+        {
+            var story = OneTime("Story");
+            var pool = new List<QuestSO> { story, Quest("A") };
+            var save = Taken(story);
+            QuestOps.RecordKill(save, pool, "anything");
+
+            Assert.IsTrue(QuestOps.Claim(save, story));
+            Assert.IsTrue(QuestOps.IsFinished(save, story));
+            Assert.AreEqual(0, save.Completed, "A quest does not run the bounties' cooldown clock.");
+
+            QuestOps.FillBoard(save, pool, NoRuns, First);
+            CollectionAssert.DoesNotContain(save.Board, "Story");
+        }
+
         [Test]
         public void Reroll_SwapsAnUntakenQuestInItsSlot_NeverATakenOne()
         {

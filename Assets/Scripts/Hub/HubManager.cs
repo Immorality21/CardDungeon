@@ -476,9 +476,10 @@ namespace Assets.Scripts.Hub
         private LotBadge BadgeWithNews(BuildingSO building, HubProgress progress)
         {
             int gold = MetaProgressManager.HasInstance ? MetaProgressManager.Instance.Gold : 0;
-            bool canPayPlacement = BuildingOps.StateOf(building, progress) != BuildingState.Available
-                || CanPayFor(building, progress);
-            var badge = HubPresenter.BadgeFor(building, progress, gold, canPayPlacement);
+            var lotState = BuildingOps.StateOf(building, progress);
+            bool canPayMaterials = lotState == BuildingState.Available ? CanPayFor(building, progress)
+                : lotState != BuildingState.Built || InventoryManager.Instance.CanAfford(BuildingOps.UpgradeMaterials(building, progress));
+            var badge = HubPresenter.BadgeFor(building, progress, gold, canPayMaterials);
             if (BuildingOps.StateOf(building, progress) == BuildingState.Built && HasNews(building.Service))
             {
                 return LotBadge.New;
@@ -745,6 +746,18 @@ namespace Assets.Scripts.Hub
                 {
                     missing.Add(Loc.Format("hub.lot.missing-gold", ("amount", need - have)));
                 }
+                // An upgrade can ask for materials too (the Merchant's quest-only ones, 2026-12-05).
+                foreach (var line in BuildingOps.UpgradeMaterials(_selectedLot, progress))
+                {
+                    int needed = Mathf.Max(1, line.Amount);
+                    int held = InventoryManager.Instance.GetMaterialQuantity(line.Material.Key);
+                    string name = string.IsNullOrEmpty(line.Material.DisplayName) ? line.Material.Key : line.Material.DisplayName;
+                    AddLotCostRow(line.Material.Icon, name, held, needed);
+                    if (held < needed)
+                    {
+                        missing.Add(Loc.Format("hub.lot.missing-material", ("amount", needed - held), ("material", name)));
+                    }
+                }
             }
 
             bool any = _lotCosts != null && _lotCosts.childCount > 0;
@@ -826,14 +839,16 @@ namespace Assets.Scripts.Hub
             if (BuildingOps.CanUpgrade(building, progress))
             {
                 return MetaProgressManager.HasInstance
-                    && MetaProgressManager.Instance.Gold >= BuildingOps.UpgradeCost(building, progress);
+                    && MetaProgressManager.Instance.Gold >= BuildingOps.UpgradeCost(building, progress)
+                    && InventoryManager.Instance.CanAfford(BuildingOps.UpgradeMaterials(building, progress));
             }
             return false;
         }
 
         /// <summary>
         /// Pays for the lot's next step and raises it. Placement spends materials, an upgrade spends
-        /// gold — materials gate <i>whether</i>, gold gates <i>when</i>.
+        /// gold — materials gate <i>whether</i>, gold gates <i>when</i> — and, where the lot asks for
+        /// them, the rung's materials too (<see cref="BuildingSO.UpgradeMaterials"/>).
         ///
         /// <para>The level is recorded only after the payment succeeds, so a failed spend cannot
         /// leave a building standing for free.</para>
@@ -855,9 +870,13 @@ namespace Assets.Scripts.Hub
             bool placing = BuildingOps.CanPlace(_selectedLot, progress);
             if (!CanPayFor(_selectedLot, progress))
             {
+                bool goldShort = !MetaProgressManager.HasInstance
+                    || MetaProgressManager.Instance.Gold < BuildingOps.UpgradeCost(_selectedLot, progress);
                 SetLotFeedback(placing
                     ? Loc.Format("hub.lot.feedback.no-materials", ("price", HubPresenter.DescribePlacementCost(_selectedLot)))
-                    : Loc.Format("hub.lot.feedback.no-gold", ("cost", BuildingOps.UpgradeCost(_selectedLot, progress))));
+                    : goldShort
+                        ? Loc.Format("hub.lot.feedback.no-gold", ("cost", BuildingOps.UpgradeCost(_selectedLot, progress)))
+                        : Loc.Format("hub.lot.feedback.no-materials", ("price", HubPresenter.DescribeMaterials(BuildingOps.UpgradeMaterials(_selectedLot, progress)))));
                 return;
             }
 
@@ -870,13 +889,28 @@ namespace Assets.Scripts.Hub
                     return;
                 }
             }
-            else if (!MetaProgressManager.Instance.TrySpendGold(BuildingOps.UpgradeCost(_selectedLot, progress), EconomySource.Building))
+            else
             {
-                SetLotFeedback(Loc.Get("hub.lot.feedback.gold-missing"));
-                return;
+                // Read before the gold goes: the price is the rung's, and both were checked above.
+                var upgradeMaterials = BuildingOps.UpgradeMaterials(_selectedLot, progress);
+                if (!MetaProgressManager.Instance.TrySpendGold(BuildingOps.UpgradeCost(_selectedLot, progress), EconomySource.Building))
+                {
+                    SetLotFeedback(Loc.Get("hub.lot.feedback.gold-missing"));
+                    return;
+                }
+                if (upgradeMaterials.Count > 0 && !InventoryManager.Instance.SpendMaterials(upgradeMaterials))
+                {
+                    SetLotFeedback(Loc.Get("hub.lot.feedback.materials-missing"));
+                    return;
+                }
             }
 
             MetaProgressManager.Instance.SetBuildingLevel(_selectedLot.SaveKey, nextLevel);
+            if (_selectedLot.Service == HubService.Merchant)
+            {
+                // The bigger shop opens with its new shelves full, rather than waiting on a paid restock.
+                MetaProgressManager.Instance.SetShopStock(MerchantUI.GenerateStock(MerchantUI.StockSizeFor(nextLevel), nextLevel));
+            }
 
             // The sprite swap is the payoff, so it phases in rather than popping - and it happens
             // here, on a confirmed build, which is why a build is confirmed in the hub at all.

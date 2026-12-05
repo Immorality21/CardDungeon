@@ -247,6 +247,38 @@ namespace Tests.EditMode
             Assert.IsTrue(QuestRewardKeys().Contains(EchoStoneKey), "No quest pays the Echo Stone, so nothing does.");
         }
 
+        /// <summary>
+        /// The Merchant's upgrade materials (Trade Writ, Guild Charter) are each the reward of one
+        /// one-time tavern quest and nothing else (owner, 2026-12-05): a rung waits on having done that
+        /// quest. On a drop table or a bounty they would be farmed, and the ladder would be gold alone.
+        /// </summary>
+        [Test]
+        public void TheMerchantsUpgradeMaterials_ComeOnlyFromOneTimeQuests()
+        {
+            var merchant = LoadAll<Assets.Scripts.Hub.BuildingSO>().FirstOrDefault(b => b.Service == Assets.Scripts.Hub.HubService.Merchant);
+            Assert.IsNotNull(merchant, "No Merchant building.");
+            var needed = merchant.UpgradeMaterials.SelectMany(rung => rung.Materials).Where(m => m != null && m.IsValid).ToList();
+            Assert.AreEqual(merchant.MaxLevel - 1, merchant.UpgradeMaterials.Count, "Every Merchant rung names its material.");
+
+            var quests = LoadAll<Assets.Scripts.Hub.Quests.QuestSO>();
+            foreach (var cost in needed)
+            {
+                string key = cost.Material.Key;
+                var tabled = EveryDrop().Where(e => e.Drop != null && e.Drop.Item != null && e.Drop.Item.Key == key).Select(e => e.Source).ToList();
+                CollectionAssert.IsEmpty(tabled, $"{key} is on a drop table ({string.Join(", ", tabled)}).");
+
+                var payers = quests.Where(q => (q.RewardItem != null && q.RewardItem.Key == key)
+                    || (q.RewardMaterial != null && q.RewardMaterialCount > 0 && q.RewardMaterial.Key == key)).ToList();
+                Assert.IsNotEmpty(payers, $"No quest pays {key}, so the Merchant can never reach that level.");
+                foreach (var quest in payers)
+                {
+                    Assert.IsTrue(quest.OneTime, $"{quest.Key} pays {key} but is a bounty: it would come back and be farmed.");
+                    int paid = quest.RewardItem != null && quest.RewardItem.Key == key ? quest.RewardItemCount : quest.RewardMaterialCount;
+                    Assert.GreaterOrEqual(paid, cost.Amount, $"{quest.Key} pays fewer {key} than the rung asks for.");
+                }
+            }
+        }
+
         private const string EchoStoneKey = "EchoStone";
 
         private static HashSet<string> QuestRewardKeys()

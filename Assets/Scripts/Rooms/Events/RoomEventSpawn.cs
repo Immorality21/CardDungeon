@@ -63,6 +63,18 @@ namespace Assets.Scripts.Rooms.Events
         /// impossible - that is the state a freshly added inspector row is in, and a half-authored
         /// row should do nothing rather than silently delete the event from the game.</para>
         /// </summary>
+        /// <summary>Whether this visit reaches the event's <c>MinRevisitFear</c>: any visit when it is -1.</summary>
+        public static bool MeetsRevisitGate(int minRevisitFear, bool isRevisit, int fear)
+        {
+            return minRevisitFear < 0 || (isRevisit && fear >= minRevisitFear);
+        }
+
+        /// <summary>Whether the party owns <paramref name="item"/>, when the event asks for one (<c>SpawnNeedsItem</c>).</summary>
+        public static bool MeetsItemGate(Items.ItemSO item, System.Func<Items.ItemSO, bool> owns)
+        {
+            return item == null || (owns != null && owns(item));
+        }
+
         public static bool MeetsRequirements(IReadOnlyList<UnitStat> requirements, StatBlock partyBest)
         {
             if (requirements == null || requirements.Count == 0)

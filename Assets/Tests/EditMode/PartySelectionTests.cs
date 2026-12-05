@@ -177,30 +177,20 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void CampfireModes_UnlockOneLevelAtATime()
+        public void CampfireModes_AreAllFree()
         {
-            CollectionAssert.AreEqual(new[] { XpSplitMode.Even }, CampfireOps.ModesFor(1));
-            CollectionAssert.AreEqual(new[] { XpSplitMode.Even, XpSplitMode.Mentor }, CampfireOps.ModesFor(2));
+            // 2026-12-05: a split only moves XP between heroes, so selling one read as a tax.
             CollectionAssert.AreEqual(new[] { XpSplitMode.Even, XpSplitMode.Mentor, XpSplitMode.CatchUp },
-                CampfireOps.ModesFor(3));
+                CampfireOps.Modes);
         }
 
         [Test]
-        public void CampfireModes_AnUnbuiltFire_StillSplitsEvenly()
+        public void ComboReach_PartyAtLevelTwo_RosterAtLevelThree()
         {
-            // Level 0 can only be a scene with no hub asset. Degrading to "the way it has always
-            // worked" beats degrading to a party that earns nothing.
-            CollectionAssert.AreEqual(new[] { XpSplitMode.Even }, CampfireOps.ModesFor(0));
-        }
-
-        [Test]
-        public void EffectiveMode_RefusesAModeTheFireCannotGrant()
-        {
-            Assert.AreEqual(XpSplitMode.Even, CampfireOps.EffectiveMode(1, XpSplitMode.Mentor),
-                "A save naming a mode it never unlocked must not run it.");
-            Assert.AreEqual(XpSplitMode.Mentor, CampfireOps.EffectiveMode(2, XpSplitMode.Mentor));
-            Assert.AreEqual(XpSplitMode.Even, CampfireOps.EffectiveMode(2, XpSplitMode.CatchUp));
-            Assert.AreEqual(XpSplitMode.CatchUp, CampfireOps.EffectiveMode(3, XpSplitMode.CatchUp));
+            Assert.AreEqual(ComboReach.None, CampfireOps.ComboReachFor(0));
+            Assert.AreEqual(ComboReach.None, CampfireOps.ComboReachFor(1));
+            Assert.AreEqual(ComboReach.Party, CampfireOps.ComboReachFor(2));
+            Assert.AreEqual(ComboReach.Roster, CampfireOps.ComboReachFor(3));
         }
 
         // --- Selection resolution ---------------------------------------------

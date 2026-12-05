@@ -46,6 +46,13 @@ namespace Assets.Scripts.Rooms.Events
                  "choosing: the key to a door.")]
         public ItemSO RequiredItem;
 
+        [Tooltip("The Required Item is needed but not spent: an outcome works it instead (Infuses Item).")]
+        public bool KeepsRequiredItem;
+
+        [Tooltip("Shown but not selectable unless the party carries all of these, and spent on choosing: " +
+                 "the two Hex Silk an infusion takes.")]
+        public List<MaterialCost> RequiredMaterials = new List<MaterialCost>();
+
         [Tooltip("Shown but not selectable while the party carries no consumable: a trade needs " +
                  "something to trade.")]
         public bool NeedsConsumable;

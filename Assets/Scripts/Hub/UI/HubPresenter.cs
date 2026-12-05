@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Scripts.Items;
 using ImmoralityGaming.Localization;
 
 namespace Assets.Scripts.Hub.UI
@@ -120,8 +121,10 @@ namespace Assets.Scripts.Hub.UI
         /// because the town gave no way to tell "on offer" from "you can buy this" (playtest 3
         /// finding 16).</para>
         /// </summary>
+        /// <param name="canPayMaterials">Whether the bags cover the next step's materials: the placement
+        /// price of an unbuilt lot, or the upgrade materials of a standing one.</param>
         public static LotBadge BadgeFor(BuildingSO building, HubProgress progress, int gold = int.MaxValue,
-            bool canPayPlacement = true)
+            bool canPayMaterials = true)
         {
             if (building == null)
             {
@@ -132,10 +135,11 @@ namespace Assets.Scripts.Hub.UI
             {
                 case BuildingState.Built:
                     return BuildingOps.CanUpgrade(building, progress) && gold >= BuildingOps.UpgradeCost(building, progress)
+                           && canPayMaterials
                         ? LotBadge.Ready
                         : LotBadge.None;
                 case BuildingState.Available:
-                    return canPayPlacement ? LotBadge.Ready : LotBadge.Build;
+                    return canPayMaterials ? LotBadge.Ready : LotBadge.Build;
                 default:
                     return LotBadge.Locked;
             }
@@ -173,13 +177,19 @@ namespace Assets.Scripts.Hub.UI
         /// when it asks for nothing.</summary>
         public static string DescribePlacementCost(BuildingSO building)
         {
-            if (building == null || building.PlacementCost == null)
+            return building == null ? "" : DescribeMaterials(building.PlacementCost);
+        }
+
+        /// <summary>A list of material costs as one line ("2 Ember Iron · 1 Void Shard"), or empty.</summary>
+        public static string DescribeMaterials(List<MaterialCost> costs)
+        {
+            if (costs == null)
             {
                 return "";
             }
 
             var parts = new List<string>();
-            foreach (var line in building.PlacementCost)
+            foreach (var line in costs)
             {
                 if (line == null || !line.IsValid)
                 {

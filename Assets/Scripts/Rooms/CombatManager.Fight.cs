@@ -797,7 +797,7 @@ namespace Assets.Scripts.Rooms
             // Kill rewards: XP (awarded now), gold (accumulated, banked on clear).
             // Through the enemy, not the definition: a level scales its rewards alongside its stats.
             int xp = enemy.XpReward;
-            int gold = StealOps.WithBonus(enemy.GoldReward, _fightGoldBonus);
+            int gold = GoldFind.ForParty(StealOps.WithBonus(enemy.GoldReward, _fightGoldBonus), _currentParty);
             if (xp > 0)
             {
                 _combatXp += xp;
@@ -887,6 +887,8 @@ namespace Assets.Scripts.Rooms
             var heroes = OwnedHeroKeys();
             var missing = floor.BossDrops
                 .Where(d => d != null && d.Item != null && !owned.Any(i => i.ItemKey == d.Item.Key)
+                    // Already infused into something better (the robe): it does not come round again.
+                    && (d.Item.InfusesInto == null || !owned.Any(i => i.ItemKey == d.Item.InfusesInto.Key))
                     && (d.Item.UsableByAnyone || heroes.Any(d.Item.CanBeWornBy)))
                 .ToList();
             foreach (var award in LootRoller.Roll(missing, DungeonManager.RunLevelIndex, () => UnityEngine.Random.Range(0f, 1f),

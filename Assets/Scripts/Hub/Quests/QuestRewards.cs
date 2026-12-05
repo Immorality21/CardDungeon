@@ -57,6 +57,12 @@ namespace Assets.Scripts.Hub.Quests
             return QuestOps.CanReroll(save, Pool(), CompletedRuns(), quest, CampaignRuns());
         }
 
+        /// <summary>Whether the party owns <paramref name="item"/>, worn or carried.</summary>
+        private static bool Owns(ItemSO item)
+        {
+            return InventoryManager.Instance != null && InventoryManager.Instance.Holds(item);
+        }
+
         private static int Pick(int count)
         {
             return UnityEngine.Random.Range(0, count);
@@ -67,7 +73,9 @@ namespace Assets.Scripts.Hub.Quests
         {
             var files = new FileHandler();
             var save = files.Load<QuestSaveData>();
-            if (QuestOps.FillBoard(save, Pool(), CompletedRuns(), Pick, CampaignRuns()))
+            bool changed = QuestOps.FillBoard(save, Pool(), CompletedRuns(), Pick, CampaignRuns(), Owns);
+            changed |= QuestOps.RecordOwned(save, Pool(), Owns);
+            if (changed)
             {
                 files.Save(save);
             }
@@ -114,7 +122,7 @@ namespace Assets.Scripts.Hub.Quests
             {
                 return false;
             }
-            QuestOps.FillBoard(save, Pool(), CompletedRuns(), Pick, CampaignRuns());
+            QuestOps.FillBoard(save, Pool(), CompletedRuns(), Pick, CampaignRuns(), Owns);
             // Written first: a reward paid with the claim unsaved could be collected twice.
             files.Save(save);
 

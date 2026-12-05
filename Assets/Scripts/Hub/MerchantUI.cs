@@ -29,7 +29,24 @@ namespace Assets.Scripts.Hub
     /// </summary>
     public class MerchantUI
     {
+        /// <summary>Gear on the shelves at Merchant level 1. Each level adds <see cref="StockPerLevel"/>.</summary>
         public const int StockSize = 4;
+
+        /// <summary>Shelf space each Merchant level adds (4 → 6 → 8, <c>docs/plans/HUB.md</c> §7 phase 6).
+        /// Capacity, not power: the rarity weights stay as they are, so gold does not reach better gear.</summary>
+        public const int StockPerLevel = 2;
+
+        /// <summary>How many pieces of gear the shop stocks at Merchant <paramref name="level"/>.</summary>
+        public static int StockSizeFor(int level)
+        {
+            return StockSize + StockPerLevel * System.Math.Max(0, level - 1);
+        }
+
+        /// <summary>The stock size for the Merchant as it stands in this save.</summary>
+        public static int CurrentStockSize()
+        {
+            return StockSizeFor(HubState.LevelOf(HubService.Merchant));
+        }
         private const int RestockCost = 25;
         private const string PotionItemKey = "HealingPotion";
 
@@ -332,7 +349,7 @@ namespace Assets.Scripts.Hub
                     foreach (var key in MetaProgressManager.Instance.GetShopStock())
                     {
                         var so = inv.GetItemSO(key);
-                        if (so != null)
+                        if (CanOffer(so, inv.CopiesOwned))
                         {
                             AddEntry(new Entry { Item = so, Key = key, Price = ShopPricing.BuyPrice(so) });
                         }
@@ -734,6 +751,10 @@ namespace Assets.Scripts.Hub
 
         private void OnBuy(string key, ItemSO so, int price)
         {
+            if (!CanOffer(so, InventoryManager.Instance.CopiesOwned))
+            {
+                return;
+            }
             if (!MetaProgressManager.Instance.TrySpendGold(price, EconomySource.Merchant))
             {
                 SetFeedback(Loc.Get("hub.merchant.feedback.not-enough-gold"));
@@ -754,7 +775,7 @@ namespace Assets.Scripts.Hub
                 return;
             }
 
-            MetaProgressManager.Instance.SetShopStock(GenerateStock(StockSize));
+            MetaProgressManager.Instance.SetShopStock(GenerateStock(CurrentStockSize()));
             SetFeedback(Loc.Get("hub.merchant.feedback.restocked"));
             _index = 0;
             Refresh();
@@ -821,16 +842,22 @@ namespace Assets.Scripts.Hub
         {
             if (MetaProgressManager.Instance.GetShopStock().Count == 0)
             {
-                MetaProgressManager.Instance.SetShopStock(GenerateStock(StockSize));
+                MetaProgressManager.Instance.SetShopStock(GenerateStock(CurrentStockSize()));
             }
         }
 
+        /// <summary>A fresh stock of <paramref name="count"/> for the Merchant at its current level.</summary>
         public static List<string> GenerateStock(int count)
         {
+            return GenerateStock(count, HubState.LevelOf(HubService.Merchant));
+        }
+
+        /// <summary>A fresh stock of <paramref name="count"/> for the Merchant at <paramref name="merchantLevel"/>.</summary>
+        public static List<string> GenerateStock(int count, int merchantLevel)
+        {
             var catalog = UnityEngine.Resources.Load<ItemCatalogSO>(ItemCatalogSO.ResourcePath);
-            var pool = catalog != null
-                ? catalog.Items.Where(i => i != null && i.Category == ItemCategory.Equipment && !i.IsExclusive && !string.IsNullOrEmpty(i.Key)).ToList()
-                : new List<ItemSO>();
+            var pool = StockPool(catalog != null ? catalog.Items : null, merchantLevel,
+                item => InventoryManager.HasInstance ? InventoryManager.Instance.CopiesOwned(item) : 0);
 
             var picked = new List<string>();
             for (int i = 0; i < count && pool.Count > 0; i++)
@@ -840,6 +867,43 @@ namespace Assets.Scripts.Hub
                 pool.Remove(item); // no duplicate stock entries
             }
             return picked;
+        }
+
+        /// <summary>
+        /// What the Merchant may stock: gear that is not craft- or drop-only, that its level reaches
+        /// (<see cref="ItemSO.MerchantLevel"/>), and no unique piece the party already owns
+        /// (<see cref="ItemSO.Unique"/>).
+        /// </summary>
+        public static List<ItemSO> StockPool(IEnumerable<ItemSO> items, int merchantLevel, Func<ItemSO, int> copiesOwned)
+        {
+            var pool = new List<ItemSO>();
+            if (items == null)
+            {
+                return pool;
+            }
+            foreach (var item in items)
+            {
+                if (item == null || item.Category != ItemCategory.Equipment || item.IsExclusive || string.IsNullOrEmpty(item.Key))
+                {
+                    continue;
+                }
+                if (item.MerchantLevel > merchantLevel)
+                {
+                    continue;
+                }
+                if (item.Unique && copiesOwned != null && copiesOwned(item) > 0)
+                {
+                    continue;
+                }
+                pool.Add(item);
+            }
+            return pool;
+        }
+
+        /// <summary>Whether a stocked item can be offered: a unique one the party owns cannot.</summary>
+        public static bool CanOffer(ItemSO item, Func<ItemSO, int> copiesOwned)
+        {
+            return item != null && !(item.Unique && copiesOwned != null && copiesOwned(item) > 0);
         }
 
         private static ItemSO WeightedPick(List<ItemSO> pool)

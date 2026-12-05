@@ -47,6 +47,13 @@ clear. See `Assets/Scripts/Rooms/CLAUDE.md`.
   `Room.ReturnMarker` the way out, and `SideRoomCleared` is saved on the host. `Guards` always stand there,
   all of them, on top of the `Enemies` roll: the Prince and his escort. A chest's `ChestLoot` never pays a
   recipe already known. **No Flee in a side room, and no map.**
+- **The Altar of Infusion** (2026-12-05, owner): `RoomEventSO.MinRevisitFear` (placed only on a revisit
+  at that Fear level or higher) and `SpawnNeedsItem` (only while the party owns that item) gate placement,
+  checked by `RoomEventSpawn.MeetsRevisitGate` / `MeetsItemGate`. An option can ask for
+  `RequiredMaterials` (greyed with "needs 2 Hex Silk", spent on choosing, `OptionBlock.NeedsMaterials`) and
+  keep its `RequiredItem` (`KeepsRequiredItem`). An outcome's `InfusesItem` turns one owned copy into its
+  `ItemSO.InfusesInto`, still worn where it was worn (`InventoryOperations.Infuse`). Listed on both Sealed
+  Archive floors at 8% per room; sandbox: `Sandbox/ArchiveAltar.asset`. `RobeInfusionTests`.
 - **`SandboxConfigSO.RoomEvent`** stands any event in the encounter room (`Sandbox/CryptEvents.asset`).
 
 ## Files

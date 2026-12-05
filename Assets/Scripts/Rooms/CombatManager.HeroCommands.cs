@@ -574,7 +574,7 @@ namespace Assets.Scripts.Rooms
                 return Loc.Format("combat.float.stole-item", ("item", award.Item.DisplayName));
             }
 
-            int gold = StealOps.WithBonus(StealOps.FallbackGold(enemy.GoldReward), _fightGoldBonus);
+            int gold = GoldFind.ForParty(StealOps.WithBonus(StealOps.FallbackGold(enemy.GoldReward), _fightGoldBonus), _currentParty);
             _combatGold += gold;
             MetaProgressManager.Instance.AddPendingGold(gold, EconomySource.Kill);
             return Loc.Format("combat.float.stole-gold", ("gold", gold));

@@ -127,6 +127,12 @@ namespace Assets.Scripts.Hub
                  "slip.")]
         public int GoldPerUpgrade;
 
+        [Tooltip("Materials each upgrade asks for ON TOP of its gold: element 0 is the upgrade to level 2, " +
+                 "element 1 to level 3, and so on. Empty (or a short list) means that rung costs gold only. " +
+                 "The Merchant's rungs ask for a unique material that only a one-time tavern quest pays " +
+                 "(owner, 2026-12-05), so a rung waits on having done something, not only on the purse.")]
+        public List<BuildingUpgradeCost> UpgradeMaterials = new List<BuildingUpgradeCost>();
+
         [Tooltip("Text table keys of what each level GRANTS, in the player's words: element 0 describes level 1, " +
                  "element 1 level 2, and so on. HubContentTests fails on an upgradable lot that leaves a rung " +
                  "undescribed. Edit the wording here or in Tools > Texts.")]
@@ -157,5 +163,12 @@ namespace Assets.Scripts.Hub
 
         /// <summary>Whether this lot can ever be raised past level 1.</summary>
         public bool IsUpgradable => MaxLevel > 1;
+    }
+
+    /// <summary>The materials one upgrade rung asks for (<see cref="BuildingSO.UpgradeMaterials"/>).</summary>
+    [Serializable]
+    public class BuildingUpgradeCost
+    {
+        public List<MaterialCost> Materials = new List<MaterialCost>();
     }
 }

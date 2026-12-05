@@ -150,7 +150,7 @@ early-game contract, not a whole-game one.**
 | 3 | ✅ **The hub replaces home** *(2026-09-05)* | `HubView` + `HubPresenter` in a new **HubScene**; the ten buttons became six lots plus a road; flat placeholder lots, no art needed | Migration risk isolated from gating risk; placeholder art was enough |
 | 4 | ✅ **Turn the gates on** *(2026-09-05)* | `RequiredRunKeys` + `PlacementCost` live; campfire **and storehouse** free, Sphere Hall/Bestiary/Merchant offered at once, **only the Forge** behind the tutorial; prices set against the phase-1 yield table | The actual design work, against a hub that already renders |
 | 5 | **Grid gates + frontier axis** | `RequiredBuildingKey`, hub state through `SphereGridOps`, `InvestmentFrontier` | Needs 4 authored before it can be tuned |
-| 6 | **Upgrades** — *started 2026-09-17: two lots done* | The governing rule (**a level grants access, capacity or information, never a raw stat**), the two shared pieces every later lot uses (`BuildingOps.UpgradeCost`'s escalating price, `BuildingSO.LevelGrants`' promise beside it), the **Ability Forge ladder** (`MaxLevel 3`, 250/500 gold, upgrade ceiling 1 → 3 → 5) and the **Campfire ladder** (`MaxLevel 3`, 300/600 gold, granting XP-split modes Even → Mentor → Catch Up) — which arrived with the **party-slot purchase removed**. Four lots still `MaxLevel 1`. | The long tail; each level is a content dial, not new plumbing — and the dial is the part still to author |
+| 6 | **Upgrades** — *started 2026-09-17: two lots done* | The governing rule (**a level grants access, capacity or information, never a raw stat**), the two shared pieces every later lot uses (`BuildingOps.UpgradeCost`'s escalating price, `BuildingSO.LevelGrants`' promise beside it), the **Ability Forge ladder** (`MaxLevel 3`, 250/500 gold, upgrade ceiling 1 → 3 → 5) and the **Campfire ladder** (`MaxLevel 3`, 300/600 gold; granted XP-split modes until **2026-12-05**, when the splits went free and its levels began telling which abilities combine, §7e below) — which arrived with the **party-slot purchase removed**. Four lots still `MaxLevel 1`. | The long tail; each level is a content dial, not new plumbing — and the dial is the part still to author |
 | 7 | **Crafting** — *started 2026-10-29, brought forward by the owner* | Materials spend into items, not only into buildings and nodes. See "What phase 7 landed" below | *(2026-09-04)* Planned last: crafting is a **second drain** on the same drops, and a sink is only tunable once the taps and the first drain are measured. The owner brought it forward on 2026-10-29; the measuring is now the balance pass's job |
 
 #### Open questions — settle these before Phase 2
@@ -253,6 +253,46 @@ since the old base of 2 predated §5b restoring the solo start. The *more* princ
 charge width as the XP the split dilutes (four heroes at X XP each is a run that earned 4X), but that
 makes the cost a party total and rescales every authored budget in `BalanceRulesSO`, so it belongs to
 a measured pass and not to a change that came in behind a hub screen.
+
+#### The Merchant's ladder, and quests beside bounties *(2026-12-05)*
+
+Owner: the Merchant is upgraded with **gold plus unique materials**, some from **one-time quests** that pay a
+critical reward and show up at points in the campaign; their task matches the level they buy (harder enemies).
+Two rungs now, **about eight more after the demo**, once the content is in. And bounties and quests share the
+tavern's message board: the repeatable jobs are bounties, the one-time ones quests.
+
+- **What a level buys: shelf space**, 4 → 6 → 8 pieces of gear (capacity, as this section planned; rarity weights
+  untouched). Gold 300 / 600.
+- **What it also costs**: the Trade Writ (Lv 2) and the Guild Charter (Lv 3), unique materials only a quest pays.
+  `BuildingSO.UpgradeMaterials` is general, so any lot can ask for materials on a rung.
+- **The quests**: The Bone Road (after the Sealed Archive: kill the Lich) and The Ash Caravan (after the Drowned
+  March: kill the Cinder Tyrant). Pinned to the board, never rerolled, done once.
+- **For the eight to come**: one quest per rung, each placed at its point in the campaign with a task one step
+  harder than the last (a later boss, a revisit at a Fear level, a hard enemy in numbers). The plumbing needs
+  nothing new; it is a material, a quest and a rung each.
+- **Balance**: the frontier does not see the hub axis yet, so the bigger shop is not priced in. It is choice, not
+  power, so it should matter little.
+
+#### §7e — the campfire tells combos *(2026-12-05)*
+
+Playtest 2026-10-29 (owner): the campfire's upgrades did not make sense. Its levels sold the Mentor and Catch Up
+splits for 300/600 gold, but a split only moves XP between heroes, so paying for one read as a tax. Four options
+were weighed: no levels at all; **free splits and levels that sell information about the party**; levels that pay
+benched heroes a share of XP (bends the "never a raw stat" rule, since it adds XP); the same levels priced in
+materials (still a tax). **The owner chose the second.**
+
+- **All three splits are free from the start.** Nothing about how XP divides changed; only the gate went.
+- **Level 2, "Tales by the fire"**: a hero's page lists the combos they set off with the party marching out, and
+  with which abilities on each side. **Level 3, "Old campaigns"**: the same across the whole roster, benched heroes
+  marked resting, so it helps choose who goes. Prices unchanged (300 / 600).
+- **A combo never set off keeps its name hidden** ("???") while its abilities are shown: the fire tells what goes
+  together, the fight still tells what it does (mystery over hand-holding). This also answers half of the open
+  "are combos named when they first fire?" question from the first-time hints: they are named by the fight, and
+  the fire is where a player can buy the hint.
+- **Known abilities count, not only the carried ones**, since the loadout is picked in town too.
+- **What is thin**: there are four combos (Ignite, Freeze, Conductor, Infection), and Dark, Blood and Nature
+  abilities combo with nothing, so today the fire says little for a Paladin or a Ranger. It grows with the combo
+  list, which is the honest place to add value rather than the fire.
 
 **Still open, in the order they should be picked up.** *Bestiary* (show an enemy's full drop table — information
 only, and it serves the material-farming loop this section wants). *Merchant* (stock 4→6→8; leave

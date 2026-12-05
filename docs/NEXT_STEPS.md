@@ -340,14 +340,23 @@ backlog.**
   geared party, so try the boss's speed (Agility) and its adds (`BossAdds`). Start from
   `BALANCING.md` §5an.
 
+- **The Merchant's ladder and one-time quests** (owner, 2026-12-05) - ✅ **built the same day**: Merchant Lv 2 / 3
+  (stock 4 → 6 → 8) for gold plus a unique material each (Trade Writ, Guild Charter), each paid by a one-time quest
+  on the tavern board (The Bone Road: the Lich; The Ash Caravan: the Cinder Tyrant). The board's repeatable jobs
+  are **bounties** now, the one-time ones **quests** (Hub guide, `plans/HUB.md` §7). Open: play it; the owner's
+  review of names and rewards; **about eight more Merchant rungs after the demo**, each with its own quest.
+
+- **The Prospector's set and the Robe of Hidden Potential** (owner, 2026-12-05) - ✅ **built the same day**. A
+  unique four-piece set the Merchant sells from level 2 (more gold found, 10/25/50%); a robe that drops off the
+  Sealed Archive's boss, a quest that turns up when it is picked up, and an altar on Fear 1+ revisits that wakes
+  it with 2 Hex Silk (Hub and Room Events guides). Open: play it; the owner's review of names, numbers and art.
+
 ### [Needs a playtest](TO_PLAYTEST.md) — built, not yet played by a human
 
 - Cleared by the owner 2026-11-27. New items go there as they are built.
 
 ### Later, small
 
-- **The Choked Passage crashed on WebGL** (itch.io build, 2026-10-31), clean in the editor. Copy the browser
-  console (F12) when it happens again. Moved here from `TO_PLAYTEST.md` when the events were played (2026-11-09).
 - **The balance tool reads some floors wrong** (owner, 2026-10-31, from playtesting) - ✅ **rechecked 2026-11-13**: with
   the model's own party the bot matches the simulator on both floors (Orrery 0% / 0 of 5, Counting Room 39% / 2 of 5;
   `BALANCING.md` §5bf, after the §5av-§5aw model fixes). The gap left is the party: a player's own XP and gear arrive
@@ -398,12 +407,12 @@ backlog.**
 |---|---|---|
 | **7** | Buildings, materials, and a staged unlock of the game | phases 1-4 ✅ 2026-09-05; **phase 6 started 2026-09-17** — the rule is set (*a level grants access, capacity or information, never a raw stat*), and the **Forge** and **Campfire** both have ladders. Bestiary / Merchant next; Sphere Hall is phase 5. **Phase 7 (crafting) started 2026-10-29**: recipes, the Forge's Craft tab, 8 recipes |
 | **7b** | **Hall of Knowledge** — the Bestiary renamed, with recipes and recipe trees beside the monsters (owner, 2026-10-29) | ✅ **built 2026-10-29**: a Recipes tab, every recipe in its tree, unfound ones as selectable ??? rows. **the hint ✅ built 2026-11-14**: Hall level 2 (200 gold) says where an unfound recipe turns up, without naming the unmet |
-| **7e** | **The campfire's upgrades don't make sense** (owner, playtest 2026-10-29; parked for the roadmap 2026-11-02) — its levels unlock XP-split modes (Mentor, Catch Up) for 300/600 gold, but a split only moves XP between heroes, so paying gold for it reads as a tax. Options on the table: the modes free from the start and a different upgrade for the fire; levels priced in materials; no campfire levels at all | open, later |
+| **7e** | **The campfire's upgrades don't make sense** (owner, playtest 2026-10-29) — a split only moves XP between heroes, so paying gold for it read as a tax | ✅ **rethought and built 2026-12-05** (owner chose option B): the splits are free, and the fire's levels (300/600 gold) tell **which abilities combine** — Lv 2 within the marching party, Lv 3 across the roster, a combo never set off shown as "???". Open: play it (`TO_PLAYTEST.md`); with only four combos the fire has little to say, so it grows with the combo list |
 | **7c** | **Combo upgrades at the Forge** — left as they are; how they should work is to be rethought (owner, 2026-10-29) | open |
 | **7d** | **Recipes from quests** — a third source beside drops and floor clears (owner, 2026-10-29) | ✅ **first one 2026-11-02**: the Bone Scepter, from the tavern's Skeleton quest |
 | **3** | Sharpen hub sinks | open |
 | **3c** | **Essence is the revisit currency** — only revisits pay it; it buys Essence-priced grid nodes (**awakenings**) and combo upgrades; the Forge's ability upgrades are retired | ✅ **built 2026-10-06**; the Warrior has two awakenings. Every hero has awakenings but the Rogue (his two are the workbook's "Maybe" rows, Ambush and Coup de Grace) |
-| **3d** | **Bounties** — rotating contracts on cleared runs paying named materials | **folded into the tavern's quest board 2026-11-02** (owner: quests and bounties are one thing) |
+| **3d** | **Bounties** — rotating contracts on cleared runs paying named materials | **folded into the tavern's board 2026-11-02**; **split again 2026-12-05** (owner): the repeatable jobs are bounties, and one-time **quests** share the same board |
 
 ### [Revisits](plans/REVISITS.md)
 
@@ -431,7 +440,7 @@ backlog.**
 | **1** | Spike: one biome (crypt) on one floor, sandbox only (`Sandbox/RoomSpike`) | ✅ **built 2026-10-30, signed off by the owner** |
 | **7** | **Tile walking, moved first** (owner, 2026-10-30): arrows/WASD walk, doors open by walking through them, doors drawn by the tilemap | ✅ **built 2026-10-30**: clicks walk, contents are solid and used with Enter, doors swing, all nine heroes have 4-direction walk cycles; **next: phase 2** |
 | **2** | Biomes and props on every floor | ✅ **built 2026-10-31**: five biomes on every level, foes a full tile, saves stamped, manual layouts converted, the old look retired |
-| **3** | Events you can see, per biome and level | ✅ **all five biomes built 2026-10-31** from the owner's workbook; Shrine dropped for now (owner). **playtested by the owner 2026-11-09**; open: the Choked Passage's WebGL crash (Later, small) |
+| **3** | Events you can see, per biome and level | ✅ **all five biomes built 2026-10-31** from the owner's workbook; Shrine dropped for now (owner). **playtested by the owner 2026-11-09** |
 | **4-6, 8** | Authored shapes · hidden rooms · branching routes · Elites | later |
 | — | **Doors between every pair of rooms**, not plain corridors (playtest 4 finding 15) | ✅ **built 2026-11-13**: the way south shows its archway door from the room above too (seen in the sandbox) |
 | — | **No more room bar** (owner, 2026-10-31): every room action triggered by interacting with its object | ✅ **built 2026-10-31**; every object is kept within reach, since nothing else opens it now |

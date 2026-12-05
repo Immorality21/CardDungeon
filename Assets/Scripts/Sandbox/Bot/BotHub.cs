@@ -171,14 +171,23 @@ namespace Assets.Scripts.Sandbox.Bot
                 else
                 {
                     int cost = BuildingOps.UpgradeCost(building, progress);
-                    if (cost > goldForBuildings
+                    var materials = BuildingOps.UpgradeMaterials(building, progress);
+                    if (cost > goldForBuildings || !InventoryManager.Instance.CanAfford(materials)
                         || !MetaProgressManager.Instance.TrySpendGold(cost, EconomySource.Building))
                     {
                         continue;
                     }
                     goldForBuildings -= cost;
+                    if (materials.Count > 0 && !InventoryManager.Instance.SpendMaterials(materials))
+                    {
+                        continue;
+                    }
                 }
                 MetaProgressManager.Instance.SetBuildingLevel(building.SaveKey, next);
+                if (building.Service == HubService.Merchant && next > 1)
+                {
+                    MetaProgressManager.Instance.SetShopStock(MerchantUI.GenerateStock(MerchantUI.StockSizeFor(next), next));
+                }
                 built.Add(building.SaveKey + " " + next);
             }
             visit.Built = string.Join(", ", built);
@@ -400,7 +409,7 @@ namespace Assets.Scripts.Sandbox.Bot
             var inventory = InventoryManager.Instance;
             if (meta.GetShopStock().Count == 0)
             {
-                meta.SetShopStock(MerchantUI.GenerateStock(MerchantUI.StockSize));
+                meta.SetShopStock(MerchantUI.GenerateStock(MerchantUI.CurrentStockSize()));
             }
 
             foreach (var key in meta.GetShopStock().ToList())

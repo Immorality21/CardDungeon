@@ -83,6 +83,19 @@ namespace Assets.Scripts.Items
                  "model's gold-bought gear, like CraftOnly. CraftingContentTests fails on one nothing drops.")]
         public bool DropOnly;
 
+        [Tooltip("Only one copy can ever be owned (the Prospector's set): the Merchant never stocks it " +
+                 "while the party has one, worn or in the bags, and a cache never finds it - it is bought.")]
+        public bool Unique;
+
+        [Tooltip("What this becomes at an altar of infusion (the Robe of Hidden Potential), through a room " +
+                 "event outcome's Infuses Item. Owning that keeps this from dropping again.")]
+        public ItemSO InfusesInto;
+
+        [Min(1)]
+        [Tooltip("The Merchant level from which this can be in the shop's stock. 1 is from the start; the " +
+                 "Prospector's set is 2.")]
+        public int MerchantLevel = 1;
+
         /// <summary>Whether anyone may wear it: no hero named in <see cref="UsableBy"/>.</summary>
         public bool UsableByAnyone
         {

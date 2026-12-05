@@ -1937,6 +1937,26 @@ MonoBehaviour:
       one; the people who owe you a favour do.
     Reviewed: 0
     Note: 
+  - Key: item.trade-writ.name
+    Values:
+    - Trade Writ
+    Reviewed: 0
+    Note: 'quest-only material: the Merchant''s upgrade to level 2'
+  - Key: item.trade-writ.description
+    Values:
+    - 'A road pass sealed by the guild. With it, the merchant''s carts can take the Catacomb road again.'
+    Reviewed: 0
+    Note: 
+  - Key: item.guild-charter.name
+    Values:
+    - Guild Charter
+    Reviewed: 0
+    Note: 'quest-only material: the Merchant''s upgrade to level 3'
+  - Key: item.guild-charter.description
+    Values:
+    - 'The traders'' guild stamps it for whoever made the ash roads safe. A merchant holding one gets the pick of the stock.'
+    Reviewed: 0
+    Note: 
   - Key: item.oak-staff.name
     Values:
     - Oak Staff
@@ -2868,6 +2888,66 @@ MonoBehaviour:
     - Every ability also deals 10% of its power as Shadow damage
     Reviewed: 0
     Note: 
+  - Key: set.prospector.name
+    Values:
+    - Prospector's
+    Reviewed: 0
+    Note: 
+  - Key: set.prospector.tier-1.text
+    Values:
+    - +10% gold found
+    Reviewed: 0
+    Note: 
+  - Key: set.prospector.tier-2.text
+    Values:
+    - +15% more gold found
+    Reviewed: 0
+    Note: 
+  - Key: set.prospector.tier-3.text
+    Values:
+    - +25% more gold found
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-hat.name
+    Values:
+    - Prospector's Hat
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-hat.description
+    Values:
+    - Keeps the sun out of your eyes and the glint of coin in them. One of four Prospector's pieces; only one can ever be owned.
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-coat.name
+    Values:
+    - Prospector's Coat
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-coat.description
+    Values:
+    - More pockets than sense, and every one of them hopeful. One of four Prospector's pieces; only one can ever be owned.
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-gloves.name
+    Values:
+    - Prospector's Gloves
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-gloves.description
+    Values:
+    - Worn thin at the fingertips from counting. One of four Prospector's pieces; only one can ever be owned.
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-boots.name
+    Values:
+    - Prospector's Boots
+    Reviewed: 0
+    Note: 
+  - Key: item.prospector-boots.description
+    Values:
+    - They know the way back to anything shiny. One of four Prospector's pieces; only one can ever be owned.
+    Reviewed: 0
+    Note: 
   - Key: run.ashen-deep.name
     Values:
     - The Ashen Deep
@@ -3145,17 +3225,17 @@ MonoBehaviour:
     Note: 
   - Key: building.campfire.level-1.grant
     Values:
-    - XP earned on a level is split evenly between everyone who marches out.
+    - Choose who marches out, and how the XP is split.
     Reviewed: 0
     Note: 
   - Key: building.campfire.level-2.grant
     Values:
-    - 'Mentor: name a hero and they take a double share of every kill.'
+    - 'Tales by the fire: see which abilities combine with the party marching out.'
     Reviewed: 0
     Note: 
   - Key: building.campfire.level-3.grant
     Values:
-    - 'Catch Up: the double share goes to whoever is furthest behind.'
+    - 'Old campaigns: see which abilities combine across the whole roster, resting heroes too.'
     Reviewed: 0
     Note: 
   - Key: building.forge.name
@@ -3254,6 +3334,26 @@ MonoBehaviour:
     - 'Fewer of them is better for everyone. Any of them.'
     Reviewed: 0
     Note: tavern quest flavour line
+  - Key: quest.merchant-bone-road.name
+    Values:
+    - The Bone Road
+    Reviewed: 0
+    Note: 'one-time quest: pays the Trade Writ (Merchant level 2)'
+  - Key: quest.merchant-bone-road.description
+    Values:
+    - 'The merchant''s carts stopped coming once the Lich woke under the Catacombs. Put it down and the guild will write you a pass.'
+    Reviewed: 0
+    Note: 
+  - Key: quest.merchant-ash-caravan.name
+    Values:
+    - The Ash Caravan
+    Reviewed: 0
+    Note: 'one-time quest: pays the Guild Charter (Merchant level 3)'
+  - Key: quest.merchant-ash-caravan.description
+    Values:
+    - No caravan crosses the Ashen Deep while the Cinder Tyrant holds it. End it, and the guild seals a charter in your name.
+    Reviewed: 0
+    Note: 
   - Key: quest.mirefather.name
     Values:
     - 'The Mirefather''s Due'
@@ -3287,6 +3387,21 @@ MonoBehaviour:
   - Key: building.merchant.name
     Values:
     - Merchant
+    Reviewed: 0
+    Note: 
+  - Key: building.merchant.level-1.grant
+    Values:
+    - Four pieces of gear on the shelves.
+    Reviewed: 0
+    Note: 
+  - Key: building.merchant.level-2.grant
+    Values:
+    - Six pieces of gear on the shelves, freshly stocked the day it opens.
+    Reviewed: 0
+    Note: 
+  - Key: building.merchant.level-3.grant
+    Values:
+    - Eight pieces of gear on the shelves, freshly stocked the day it opens.
     Reviewed: 0
     Note: 
   - Key: building.merchant.description
@@ -8200,6 +8315,46 @@ MonoBehaviour:
     - Nothing equipped.
     Reviewed: 0
     Note: campfire detail when no abilities are carried
+  - Key: hub.camp.section.combos
+    Values:
+    - Combos
+    Reviewed: 0
+    Note: 'campfire detail section title: which abilities combine'
+  - Key: hub.camp.combos.locked
+    Values:
+    - 'Raise the campfire to Lv {level} to hear which abilities combine.'
+    Reviewed: 0
+    Note: campfire combos at level 1; level = campfire level needed
+  - Key: hub.camp.combos.none-party
+    Values:
+    - No combo with the party marching out.
+    Reviewed: 0
+    Note: 'campfire combos: nothing found within the party'
+  - Key: hub.camp.combos.none-roster
+    Values:
+    - No combo with anyone on the roster.
+    Reviewed: 0
+    Note: 'campfire combos: nothing found across the roster'
+  - Key: hub.camp.combos.unknown
+    Values:
+    - '???'
+    Reviewed: 0
+    Note: 'campfire combos: name of a combo never yet set off'
+  - Key: hub.camp.combos.self
+    Values:
+    - '{combo}: {abilities}'
+    Reviewed: 0
+    Note: campfire combo the hero sets off alone; abilities = their abilities, joined by " / "
+  - Key: hub.camp.combos.with
+    Values:
+    - '{combo}: {mine} + {hero}, {theirs}'
+    Reviewed: 0
+    Note: campfire combo with a marching hero; mine/theirs = abilities, hero = partner name
+  - Key: hub.camp.combos.with-resting
+    Values:
+    - '{combo}: {mine} + {hero} (resting), {theirs}'
+    Reviewed: 0
+    Note: campfire combo with a benched hero (level 3); mine/theirs = abilities, hero = partner name
   - Key: hub.camp.charges
     Values:
     - '{max} charges'
@@ -8265,12 +8420,6 @@ MonoBehaviour:
     - Mentoring {hero} (change)
     Reviewed: 0
     Note: Mentor focus button; hero = hero name
-  - Key: hub.camp.mode-needs-level
-    Values:
-    - "{mode} \xB7 Campfire Lv {level}"
-    Reviewed: 0
-    Note: campfire mode button not yet offered; mode = mode name, level = campfire
-      level needed
   - Key: hub.camp.mode-chosen
     Values:
     - "\u2713 {mode}"
@@ -8301,11 +8450,6 @@ MonoBehaviour:
     - They lead the party.
     Reviewed: 0
     Note: campfire feedback when the hero is unknown (wording as before)
-  - Key: hub.camp.feedback.too-small
-    Values:
-    - The campfire is not big enough for that yet.
-    Reviewed: 0
-    Note: campfire feedback on a mode not offered
   - Key: hub.camp.feedback.xp-shared
     Values:
     - 'XP is now shared: {mode}.'
@@ -9962,17 +10106,32 @@ MonoBehaviour:
     Note: tavern window title
   - Key: ui.hub.tavern-list-title
     Values:
-    - Quest board
+    - Message board
     Reviewed: 0
     Note: tavern list column title
   - Key: ui.hub.tavern-hint
     Values:
-    - "↑↓ quest · Enter accept or collect · R reroll · Esc back"
+    - "↑↓ choose · Enter accept or collect · R reroll a bounty · Esc back"
     Reviewed: 0
     Note: tavern key hint
+  - Key: hub.tavern.kind.quest
+    Values:
+    - Quest
+    Reviewed: 0
+    Note: tavern row mark on a one-time quest
+  - Key: hub.tavern.kind.bounty
+    Values:
+    - Bounty
+    Reviewed: 0
+    Note: tavern row tag on a repeatable bounty
+  - Key: hub.tavern.one-time
+    Values:
+    - 'A quest: it can be done once, and it pays what nothing else does.'
+    Reviewed: 0
+    Note: tavern detail note on a one-time quest
   - Key: hub.tavern.empty.title
     Values:
-    - No quests
+    - Nothing on the board
     Reviewed: 0
     Note: tavern, nothing on the board
   - Key: hub.tavern.empty.sub
@@ -10052,7 +10211,7 @@ MonoBehaviour:
     Note: tavern feedback
   - Key: hub.tavern.feedback.reroll-none
     Values:
-    - No other quest to swap in yet.
+    - No other bounty to swap in yet.
     Reviewed: 0
     Note: tavern feedback
   - Key: hub.tavern.progress
@@ -11636,6 +11795,91 @@ MonoBehaviour:
     Values:
     - Strongboxes line the walls, prised open and emptied a long time ago. There
       is loose coin in the corners, and one gilded chest nobody has touched.
+    Reviewed: 0
+    Note: 
+  - Key: item.robe-of-hidden-potential.name
+    Values:
+    - Robe of Hidden Potential
+    Reviewed: 0
+    Note: 
+  - Key: item.robe-of-hidden-potential.description
+    Values:
+    - Plain cloth, barely warm. Something in the weave is asleep, and the tavern may know what wakes it.
+    Reviewed: 0
+    Note: 
+  - Key: item.robe-of-awakened-potential.name
+    Values:
+    - Robe of Awakened Potential
+    Reviewed: 0
+    Note: 
+  - Key: item.robe-of-awakened-potential.description
+    Values:
+    - The weave is awake now, and it hums when its wearer thinks.
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.title
+    Values:
+    - The Altar of Infusion
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.prompt
+    Values:
+    - A low altar, cold to the touch. Violet runes crawl along its rim, waiting for cloth and silk.
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.option-1.label
+    Values:
+    - Infuse the robe
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.option-1.success-1.text
+    Values:
+    - The Hex Silk unravels into the robe. The runes flare once, then go dark, and the robe is warm.
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.option-2.label
+    Values:
+    - Leave it
+    Reviewed: 0
+    Note: 
+  - Key: event.altar-of-infusion.option-2.decline
+    Values:
+    - The runes keep waiting.
+    Reviewed: 0
+    Note: 
+  - Key: quest.archive-infusion.name
+    Values:
+    - What the Robe Remembers
+    Reviewed: 0
+    Note: 
+  - Key: quest.archive-infusion.description
+    Values:
+    - That robe you found was woven in the Sealed Archive. Go back down at a higher Fear level and look for the altar that made it. Bring 2 Hex Silk.
+    Reviewed: 0
+    Note: 
+  - Key: hub.tavern.goal-item
+    Values:
+    - Make the {item}.
+    Reviewed: 0
+    Note: 
+  - Key: room.event.tag.needs-materials
+    Values:
+    - needs {materials}
+    Reviewed: 0
+    Note: 
+  - Key: room.event.material-amount
+    Values:
+    - '{amount} {item}'
+    Reviewed: 0
+    Note: 
+  - Key: event-text.report.spent-material
+    Values:
+    - Spent {amount} {item}.
+    Reviewed: 0
+    Note: 
+  - Key: event-text.report.infused
+    Values:
+    - The {item} became the {result}.
     Reviewed: 0
     Note: 
   - Key: room.event.tag.needs-item

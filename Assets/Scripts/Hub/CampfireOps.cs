@@ -1,70 +1,49 @@
 using System.Collections.Generic;
+using Assets.Scripts.Cards;
 using Assets.Scripts.Heroes;
 using ImmoralityGaming.Localization;
 
 namespace Assets.Scripts.Hub
 {
     /// <summary>
-    /// What a campfire level grants: <b>ways to divide the run's XP</b>, and nothing else.
+    /// The campfire's rules: the XP split, and what a campfire level grants.
     ///
-    /// <para>This is the campfire's answer to <c>docs/plans/HUB.md</c> §7 phase 6, and it obeys the
-    /// same rule the Ability Forge does — a level grants access, capacity or information, never a
-    /// raw stat. Every mode hands out the identical total (<see cref="XpSplit"/>), so a taller
-    /// campfire cannot make a run pay more; it only lets the player aim what the run already paid.
-    /// That is what keeps buildings a <i>precondition</i> the investment frontier tests rather than
-    /// a second route from gold to power.</para>
+    /// <para><b>The splits are free since 2026-12-05</b> (owner, playtest 2026-10-29: paying gold for a
+    /// split read as a tax, since a split only moves XP between heroes and never adds any). Even,
+    /// Mentor and Catch Up are all on offer from minute one. Every mode still hands out the identical
+    /// total (<see cref="XpSplit"/>), so no choice here can make a run pay more.</para>
     ///
-    /// <para><b>Why this is the campfire's job.</b> The fire is already where the player answers
-    /// "who marches out"; the split is the same question carried one step further — who <i>grows</i>.
-    /// And it is a knob on precisely the tension the sphere grid is built around: an even split is
-    /// breadth, a mentored one is depth, and <c>docs/BALANCING.md</c> §0 rule 3 says how the grid is
-    /// spent matters more than how much of it is owned.</para>
+    /// <para><b>What a level buys instead is information</b>, which the building rule allows (a level
+    /// grants access, capacity or information, never a raw stat): which abilities combine into a combo
+    /// (<see cref="CampfireComboOps"/>). Level 2 tells it for the party marching out, level 3 for the
+    /// whole roster, so it helps decide who goes. See <see cref="ComboReachFor"/>.</para>
     ///
     /// <para>Pure and static, like every other <c>*Ops</c> here, so the rules are testable with no
     /// scene and no save.</para>
     /// </summary>
     public static class CampfireOps
     {
-        /// <summary>
-        /// The modes a campfire of <paramref name="level"/> offers, always starting with
-        /// <see cref="XpSplitMode.Even"/>.
-        ///
-        /// <para>An unbuilt campfire still offers the even split. The campfire is
-        /// <c>PlacedByDefault</c> and the hub has to be usable in minute one, so level 0 can only
-        /// ever be a scene with no hub asset — and degrading to "the way it has always worked"
-        /// beats degrading to a party that earns nothing.</para>
-        /// </summary>
-        public static List<XpSplitMode> ModesFor(int level)
-        {
-            var modes = new List<XpSplitMode> { XpSplitMode.Even };
-            if (level >= 2)
-            {
-                modes.Add(XpSplitMode.Mentor);
-            }
-            if (level >= 3)
-            {
-                modes.Add(XpSplitMode.CatchUp);
-            }
-            return modes;
-        }
+        /// <summary>Every split, in the order the screen lists them. All are free.</summary>
+        public static readonly XpSplitMode[] Modes = { XpSplitMode.Even, XpSplitMode.Mentor, XpSplitMode.CatchUp };
 
-        /// <summary>Whether a campfire of <paramref name="level"/> offers <paramref name="mode"/>.</summary>
-        public static bool Offers(int level, XpSplitMode mode)
-        {
-            return ModesFor(level).Contains(mode);
-        }
+        /// <summary>The campfire level that tells the combos within the marching party.</summary>
+        public const int PartyCombosLevel = 2;
 
-        /// <summary>
-        /// The mode actually in force: what the player chose, unless the campfire no longer offers
-        /// it, in which case the even split.
-        ///
-        /// <para>Every read of a saved mode goes through here. A save can name a mode the town
-        /// cannot currently grant — a hand-edited file, or a campfire authored shorter than it once
-        /// was — and the wrong failure would be a party quietly running a mode it never unlocked.</para>
-        /// </summary>
-        public static XpSplitMode EffectiveMode(int level, XpSplitMode saved)
+        /// <summary>The campfire level that tells the combos across the whole roster.</summary>
+        public const int RosterCombosLevel = 3;
+
+        /// <summary>Whose abilities a campfire of <paramref name="level"/> pairs the chosen hero's with.</summary>
+        public static ComboReach ComboReachFor(int level)
         {
-            return Offers(level, saved) ? saved : XpSplitMode.Even;
+            if (level >= RosterCombosLevel)
+            {
+                return ComboReach.Roster;
+            }
+            if (level >= PartyCombosLevel)
+            {
+                return ComboReach.Party;
+            }
+            return ComboReach.None;
         }
 
         /// <summary>A mode's name as the player reads it on the campfire screen.</summary>
@@ -93,6 +72,145 @@ namespace Assets.Scripts.Hub
                 default:
                     return Loc.Get("hub.campfire.mode.even.desc");
             }
+        }
+    }
+
+    /// <summary>How far the campfire's combo knowledge reaches (<see cref="CampfireOps.ComboReachFor"/>).</summary>
+    public enum ComboReach
+    {
+        /// <summary>Nothing told yet; the screen says what raising the fire would tell.</summary>
+        None,
+        /// <summary>The chosen hero with themselves and everyone marching out.</summary>
+        Party,
+        /// <summary>The chosen hero with every hero owned, resting ones too.</summary>
+        Roster,
+    }
+
+    /// <summary>One ability a hero knows, for <see cref="CampfireComboOps"/>.</summary>
+    public struct OwnedAbility
+    {
+        public string HeroKey;
+        public MagicSO Magic;
+
+        public OwnedAbility(string heroKey, MagicSO magic)
+        {
+            HeroKey = heroKey;
+            Magic = magic;
+        }
+    }
+
+    /// <summary>
+    /// One combo the chosen hero can set off with a partner: which of their abilities, with which of
+    /// the partner's. The partner may be the hero themselves.
+    /// </summary>
+    public class CampfireCombo
+    {
+        public MagicComboSO Combo;
+        public string PartnerKey;
+        public List<MagicSO> Mine = new List<MagicSO>();
+        public List<MagicSO> Theirs = new List<MagicSO>();
+    }
+
+    /// <summary>
+    /// Which abilities combine (campfire levels 2 and 3). A combo goes off when an ability's tags meet
+    /// tags another cast left on the same target (<see cref="ComboDetector"/>): so two abilities make a
+    /// combo when, together, they carry every tag it needs and each brings at least one of them. That
+    /// is the detector's own rule for one tag already on the target and one arriving.
+    ///
+    /// <para>Known abilities count, not only the carried ones: the loadout is picked in town too, so a
+    /// pair that needs a swap is still worth knowing about. Pure: the screen hands it the abilities and
+    /// the combo list.</para>
+    /// </summary>
+    public static class CampfireComboOps
+    {
+        /// <summary>Whether <paramref name="a"/> then <paramref name="b"/> (in either order) sets off
+        /// <paramref name="combo"/>. The same ability twice counts when it alone carries every tag.</summary>
+        public static bool Combines(MagicSO a, MagicSO b, MagicComboSO combo)
+        {
+            if (a == null || b == null || combo == null || combo.RequiredTags == null || combo.RequiredTags.Count == 0)
+            {
+                return false;
+            }
+            bool aBrings = false;
+            bool bBrings = false;
+            foreach (var tag in combo.RequiredTags)
+            {
+                bool inA = a.Tags != null && a.Tags.Contains(tag);
+                bool inB = b.Tags != null && b.Tags.Contains(tag);
+                if (!inA && !inB)
+                {
+                    return false;
+                }
+                aBrings |= inA;
+                bBrings |= inB;
+            }
+            return aBrings && bBrings;
+        }
+
+        /// <summary>
+        /// Every combo <paramref name="heroKey"/> can set off with each partner in
+        /// <paramref name="partners"/> (themselves included when listed), one entry per combo and
+        /// partner, in combo order and then partner order, with the abilities on each side that do it.
+        /// </summary>
+        public static List<CampfireCombo> Find(string heroKey, IList<OwnedAbility> abilities,
+                                               IList<string> partners, IList<MagicComboSO> combos)
+        {
+            var result = new List<CampfireCombo>();
+            if (string.IsNullOrEmpty(heroKey) || abilities == null || partners == null || combos == null)
+            {
+                return result;
+            }
+
+            var mine = OwnedBy(heroKey, abilities);
+            foreach (var combo in combos)
+            {
+                foreach (var partner in partners)
+                {
+                    if (string.IsNullOrEmpty(partner))
+                    {
+                        continue;
+                    }
+                    var theirs = OwnedBy(partner, abilities);
+                    CampfireCombo found = null;
+                    foreach (var a in mine)
+                    {
+                        foreach (var b in theirs)
+                        {
+                            if (!Combines(a, b, combo))
+                            {
+                                continue;
+                            }
+                            if (found == null)
+                            {
+                                found = new CampfireCombo { Combo = combo, PartnerKey = partner };
+                                result.Add(found);
+                            }
+                            if (!found.Mine.Contains(a))
+                            {
+                                found.Mine.Add(a);
+                            }
+                            if (!found.Theirs.Contains(b))
+                            {
+                                found.Theirs.Add(b);
+                            }
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
+        private static List<MagicSO> OwnedBy(string heroKey, IList<OwnedAbility> abilities)
+        {
+            var list = new List<MagicSO>();
+            foreach (var owned in abilities)
+            {
+                if (owned.HeroKey == heroKey && owned.Magic != null && !list.Contains(owned.Magic))
+                {
+                    list.Add(owned.Magic);
+                }
+            }
+            return list;
         }
     }
 

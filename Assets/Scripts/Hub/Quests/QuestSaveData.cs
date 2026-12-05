@@ -48,6 +48,9 @@ namespace Assets.Scripts.Hub.Quests
         /// <summary>Quests just collected, sitting out until <see cref="QuestCooldown.FreeAt"/>.</summary>
         public List<QuestCooldown> Cooldowns = new List<QuestCooldown>();
 
+        /// <summary>One-time quests (<see cref="QuestSO.OneTime"/>) already collected: never offered again.</summary>
+        public List<string> Finished = new List<string>();
+
         public string GetFileName()
         {
             return "Quests";

@@ -1270,6 +1270,20 @@ namespace Assets.Scripts.Dungeon
                         continue;
                     }
 
+                    // Some things wait for a harder visit (the Altar of Infusion: a revisit at Fear 1).
+                    if (!Rooms.Events.RoomEventSpawn.MeetsRevisitGate(candidate.MinRevisitFear,
+                            Combat.RunFear.Current.IsRevisit, Combat.RunFear.Current.Level))
+                    {
+                        continue;
+                    }
+
+                    // An altar that works one thing is not there for a party without it.
+                    if (!Rooms.Events.RoomEventSpawn.MeetsItemGate(candidate.SpawnNeedsItem,
+                            item => InventoryManager.HasInstance && InventoryManager.Instance.Holds(item)))
+                    {
+                        continue;
+                    }
+
                     // The gate first: no point rolling for a tome nobody can read.
                     if (!Rooms.Events.RoomEventSpawn.MeetsRequirements(candidate.SpawnRequirements, partyStats))
                     {

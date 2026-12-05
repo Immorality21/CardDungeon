@@ -157,6 +157,34 @@ namespace Assets.Scripts.Hub
         }
 
         /// <summary>
+        /// The materials the next upgrade asks for besides its gold, or an empty list when it asks for none
+        /// (or there is nothing to raise). Never null. Like <see cref="UpgradeCost"/>, only the price:
+        /// whether the bags hold it is the caller's question.
+        /// </summary>
+        public static List<Items.MaterialCost> UpgradeMaterials(BuildingSO building, HubProgress progress)
+        {
+            var result = new List<Items.MaterialCost>();
+            if (!CanUpgrade(building, progress) || building.UpgradeMaterials == null)
+            {
+                return result;
+            }
+            int rung = LevelOf(building, progress) - 1;
+            if (rung < 0 || rung >= building.UpgradeMaterials.Count || building.UpgradeMaterials[rung] == null
+                || building.UpgradeMaterials[rung].Materials == null)
+            {
+                return result;
+            }
+            foreach (var line in building.UpgradeMaterials[rung].Materials)
+            {
+                if (line != null && line.IsValid)
+                {
+                    result.Add(line);
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
         /// What <paramref name="level"/> grants, in the player's words, or empty when the lot does
         /// not say. Authored on the building (<see cref="BuildingSO.LevelGrants"/>) rather than
         /// derived, because what a level means is different for every service and the town renderer

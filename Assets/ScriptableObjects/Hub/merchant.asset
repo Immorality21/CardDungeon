@@ -34,12 +34,22 @@ MonoBehaviour:
     EmbersPerSecond: 0
     SmokePerSecond: 0
   PlacedByDefault: 0
-  MaxLevel: 1
+  MaxLevel: 3
   PlacementCost:
   - Material: {fileID: 11400000, guid: c0de5211aa060000000000000000ab06, type: 2}
     Amount: 10
   - Material: {fileID: 11400000, guid: c0de5211aa010000000000000000ab01, type: 2}
     Amount: 1
-  GoldPerUpgrade: 0
-  LevelGrantKeys: []
+  GoldPerUpgrade: 300
+  UpgradeMaterials:
+  - Materials:
+    - Material: {fileID: 11400000, guid: 687f6174d2af48dbbc99f97395c81fbc, type: 2}
+      Amount: 1
+  - Materials:
+    - Material: {fileID: 11400000, guid: 59b342a8de9f4373b9948d7a313eb8d9, type: 2}
+      Amount: 1
+  LevelGrantKeys:
+  - building.merchant.level-1.grant
+  - building.merchant.level-2.grant
+  - building.merchant.level-3.grant
   RequiredRunKeys: []

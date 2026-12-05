@@ -37,7 +37,7 @@ namespace Assets.Scripts.Hub
         /// 1 when it has just been placed, higher once upgraded.
         ///
         /// <para>The seam a screen reads its own building's level through (phase 6, a level grants
-        /// access, capacity or information): the Forge's combo ceiling, the campfire's XP-split modes,
+        /// access, capacity or information): the Forge's combo ceiling, the campfire's combo knowledge,
         /// the Hall of Knowledge's recipe hint at level 2.</para>
         ///
         /// <para>Returns 1 when there is no hub asset at all, so a scene without one degrades to

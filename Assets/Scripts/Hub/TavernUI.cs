@@ -13,9 +13,10 @@ using UnityEngine.UIElements;
 namespace Assets.Scripts.Hub
 {
     /// <summary>
-    /// The tavern's quest board (2026-11-02): every quest in <see cref="QuestCatalogSO"/> as a row, its
-    /// page beside the list, and one button that does what the quest is waiting for - Accept, or Collect
-    /// once it is done. Rules are <see cref="QuestOps"/>, the writes <see cref="QuestRewards"/>; this
+    /// The tavern's board (2026-11-02): every job on it as a row, its page beside the list, and one button
+    /// that does what the job is waiting for - Accept, or Collect once it is done. Two kinds share the
+    /// board (owner, 2026-12-05): <b>quests</b> (<see cref="QuestSO.OneTime"/>, a gold "Quest" mark, listed
+    /// first, never rerolled, done once) and <b>bounties</b> (drawn at random, rerollable, back later). Rules are <see cref="QuestOps"/>, the writes <see cref="QuestRewards"/>; this
     /// class only draws. Keeps its own Up/Down cursor like the Hall of Knowledge, Enter presses the
     /// button.
     /// </summary>
@@ -209,9 +210,17 @@ namespace Assets.Scripts.Hub
 
             var text = new VisualElement { pickingMode = PickingMode.Ignore };
             text.AddToClassList("cd-inv-row__text");
+            // Which kind it is shares the name's line: a gold mark on a quest, a plain tag on a bounty.
+            var top = new VisualElement { pickingMode = PickingMode.Ignore };
+            top.AddToClassList("cd-camp-row__top");
             var nameLabel = new Label(quest.DisplayName) { pickingMode = PickingMode.Ignore };
             nameLabel.AddToClassList("cd-inv-row__name");
-            text.Add(nameLabel);
+            top.Add(nameLabel);
+            var kind = new Label(quest.OneTime ? Loc.Get("hub.tavern.kind.quest") : Loc.Get("hub.tavern.kind.bounty"))
+                { pickingMode = PickingMode.Ignore };
+            kind.AddToClassList(quest.OneTime ? "cd-camp-row__lead-badge" : "cd-inv-row__meta");
+            top.Add(kind);
+            text.Add(top);
             var caption = new Label(StateCaption(quest)) { pickingMode = PickingMode.Ignore };
             caption.AddToClassList("cd-inv-row__caption");
             text.Add(caption);
@@ -258,11 +267,15 @@ namespace Assets.Scripts.Hub
             }
 
             AddLine(GoalLine(quest), "cd-inv-detail__line");
+            if (quest.OneTime)
+            {
+                AddLine(Loc.Get("hub.tavern.one-time"), "cd-inv-detail__note");
+            }
             if (quest.RevisitOnly)
             {
                 AddLine(Loc.Get("hub.tavern.goal-revisit"), "cd-inv-detail__line");
             }
-            if (state == QuestState.Accepted)
+            if (state == QuestState.Accepted && quest.Kind != QuestKind.ObtainItem)
             {
                 AddLine(Loc.Format("hub.tavern.progress", ("done", QuestOps.ProgressOf(_save, quest)), ("count", quest.Count)),
                     "cd-inv-detail__line");
@@ -292,7 +305,8 @@ namespace Assets.Scripts.Hub
                 AddLine(Loc.Format("hub.tavern.reward-xp", ("xp", quest.RewardXp)), "cd-inv-detail__line");
             }
 
-            SetReroll(state == QuestState.Offered);
+            // A quest is the story's, not the luck of the draw: only a bounty can be swapped out.
+            SetReroll(state == QuestState.Offered && !quest.OneTime);
             switch (state)
             {
                 case QuestState.Offered:
@@ -316,6 +330,8 @@ namespace Assets.Scripts.Hub
                     return Loc.Format("hub.tavern.goal-wipes", ("count", quest.Count));
                 case QuestKind.ClearFloors:
                     return Loc.Format("hub.tavern.goal-floors", ("count", quest.Count));
+                case QuestKind.ObtainItem:
+                    return Loc.Format("hub.tavern.goal-item", ("item", quest.TargetItem != null ? quest.TargetItem.DisplayName : string.Empty));
             }
             if (quest.Target != null)
             {

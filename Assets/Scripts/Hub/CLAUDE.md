@@ -209,9 +209,21 @@ turns up (`Enemies/RecipeHintOps`, see the Recipes tab below). Level 1 keeps wha
   priced rung that never says what it buys — the same rule `NoLot_OffersAFreeUpgrade` enforces from
   the other side.
 
-**The Campfire is the second lot with a ladder** (2026-09-17), and it is the one that shows the rule is not just about the Forge. `MaxLevel 3`, `GoldPerUpgrade` 300, and a level grants **ways to divide the run's XP** — Even, then Mentor, then Catch Up (`CampfireOps`). Every mode hands out the same total, so the fire grants *control over a fixed pool* and can never make a run pay more. It landed alongside the removal of the party-slot purchase: the party is four wide from the start, because buying the right to field a hero was gold buying a hero, which §5b had already ruled out. See the Heroes guide for the split itself.
+**The Campfire is the second lot with a ladder** (2026-09-17, rethought 2026-12-05). `MaxLevel 3`, `GoldPerUpgrade` 300, and a level grants **information: which abilities combine** (`CampfireOps.ComboReachFor`, `CampfireComboOps`). Level 2 tells the combos a hero sets off with the party marching out, level 3 with the whole roster, resting heroes too, so it helps decide who goes. Until 2026-12-05 the levels sold the XP-split modes (Mentor, Catch Up); the owner found paying gold for a split read as a tax (a split only moves XP between heroes), so **all three splits are free** now and `MetaProgressManager.GetXpSplitMode` returns the stored choice. The party is four wide from the start, because buying the right to field a hero was gold buying a hero, which §5b had already ruled out. See the Heroes guide for the split itself.
 
-The other four lots are still `MaxLevel 1`. `HubState.LevelOf(service)` is the seam each one reads
+**How the fire pairs abilities** (`CampfireComboOps.Combines`): two abilities make a combo when together they carry every tag it needs and each brings at least one, the `ComboDetector` rule for one tag on the target and one arriving (`CampfireComboTests.Combines_MatchesTheDetector` keeps the two in step). **Known** abilities count, not only the carried ones, since the loadout is picked in town too. A combo never set off (`IsComboDiscovered`) keeps its name hidden as "???" but shows its abilities: the fire tells what goes together, the fight tells what it does. Below level 2 the section is one line naming the level that tells it.
+
+**The Merchant is the third lot with a ladder** (owner, 2026-12-05). `MaxLevel 3`, `GoldPerUpgrade` 300 (300 / 600), and each level grants **capacity**: shelf space for gear, 4 → 6 → 8 (`MerchantUI.StockSizeFor`, read through `CurrentStockSize` by the restock, the first stock and the bot). The rarity weights are left alone, so gold does not reach better gear. An upgrade restocks the shop at the new size at once. **Each rung also asks for a unique material** (`BuildingSO.UpgradeMaterials`, one list per rung, read through `BuildingOps.UpgradeMaterials`; the lot panel lists them beside the gold and the town's hammer waits on them): the **Trade Writ** for level 2 and the **Guild Charter** for level 3, each paid by exactly one **one-time quest** on the tavern board (below), so a rung waits on having done something as well as on the purse. `MaterialContentTests.TheMerchantsUpgradeMaterials_ComeOnlyFromOneTimeQuests` keeps them off drop tables and bounties. About eight more Merchant rungs are planned once the campaign's content is in (after the demo), each with its own quest placed at its point in the campaign.
+
+**What the shelves hold from level 2: the Prospector's set** (owner, 2026-12-05). Four pieces (hat, coat,
+gloves, boots), wearable by anyone, +1 to every stat and +8 health each, Rare, 175 gold each. Two pieces worn
+add 10% more gold found, three 25%, four 50% (`ItemSetTier.GoldFindPercent`, summed over the marching party by
+`GoldFind`, applied where found gold is paid: a kill, a steal, a cache and a room event, never the floor's
+clear bonus). Each piece is **`ItemSO.Unique`**: `MerchantUI.StockPool` leaves out one the party owns, the Buy
+tab hides one still in old stock, and caches never find one. **`ItemSO.MerchantLevel`** holds an item back until
+the Merchant reaches that level (`ProspectorSetTests`).
+
+The other three lots are still `MaxLevel 1`. `HubState.LevelOf(service)` is the seam each one reads
 when its turn comes — the merchant would size its stock off it, the Sphere Hall gate grid depth
 (that one is `HUB.md` phase **5**, and it changes `GreedySpend`). The **Storehouse deliberately has
 no ladder**: `InventoryManager` has no capacity cap and inventing one to have something to sell
@@ -468,7 +480,7 @@ the close path — it raises `OnClosed`, and `HubManager` never calls it directl
 - **PartySelectUI** (the campfire) — which owned heroes actually march out. Writes
   `PartySaveData.SelectedHeroKeys` through `HeroRoster.SetSelectedKeys`; `DungeonManager.FieldedHeroes()`
   reads it. **On the inventory frame since 2026-09-30** (`cd-inv-window` + `cd-camp-*`): the XP-share
-  strip, the roster, a detail column and the XP split (`CampfireOps`, the lot's ladder).
+  strip, the roster, a detail column (with a **Combos** section after the equipped abilities, the lot's ladder) and the free XP split (`CampfireOps`).
   A roster row only **selects**; March out / Stay behind / **Lead the party** live in the
   detail column with a `party-reason` line saying why a dimmed one is dimmed — so a stray click never
   benches anyone. **Since playtest 4 (2026-11-10, findings 49, 52-54)** the four seat tiles are gone (they
@@ -585,7 +597,30 @@ into floor 1; home again, every lot but the Hall of Progression, the road and Ma
 Read **`docs/TUTORIAL.md`** before changing any of it — including why `CanPayFor` must use
 `InventoryManager.Instance`, not `HasInstance`.
 
-## The tavern is back - as the quest board *(2026-11-02)*
+## The tavern is back - as the message board *(2026-11-02)*
+
+**Bounties and quests share the board** (owner, 2026-12-05). What the board drew at random until then is a
+**bounty**: three at a time, rerollable, back in the pool once collected. A **quest** (`QuestSO.OneTime`) is
+pinned on top of the three from the moment its `RequiredRunKeys` are cleared (that is how it "shows up at a
+point in the game"), is listed first with a gold **Quest** mark, has no Reroll, and once collected is recorded
+in `QuestSaveData.Finished` and never offered again (`QuestOps.FillBoard` / `Claim` / `Reroll`, `QuestOpsTests`).
+It does not take a bounty's slot and does not run the bounties' cooldown clock. A quest pays something that
+matters, today a Merchant upgrade material. The code calls both a quest; the screen says which.
+
+| quest | shows up after | asks | pays |
+|---|---|---|---|
+| The Bone Road | the Sealed Archive (the tavern opens) | the Lich | Trade Writ (Merchant Lv 2), 2 Echo Stones, 150 gold, 40 XP |
+| The Ash Caravan | the Drowned March | the Cinder Tyrant | Guild Charter (Merchant Lv 3), 3 Echo Stones, 300 gold, 60 XP |
+
+| What the Robe Remembers | the **Robe of Hidden Potential** is owned (`QuestSO.RequiredItem`) | own the Robe of Awakened Potential (`QuestKind.ObtainItem`) | 2 Echo Stones, 40 XP |
+
+**An item quest** (`QuestKind.ObtainItem`) is done the moment its `TargetItem` is owned, taken or not:
+`QuestOps.RecordOwned` runs in `QuestRewards.LoadBoard`, against the kept inventory, so a floor's provisional
+find counts once it is banked. The robe is a 25% boss drop of the Sealed Archive's second floor (the boss-drop
+rule caps them at 25%); the quest sends the player back at Fear 1 for the Altar of Infusion (Room Events guide).
+
+Each kill quest asks for the next boss on the main line from where it appears, so the level it buys matches how far the
+party has come. Wording and rewards are drafts.
 
 **Not the old hero shop.** The owner brought the name back for **hub quests**: `HubService.Tavern`,
 the `tavern` lot (after the Sealed Archive, `bld_tavern.png`), and `TavernUI` on `tavern-view` - a list

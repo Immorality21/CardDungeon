@@ -59,6 +59,11 @@ namespace Assets.Scripts.Items
         public float AbilityExtraPercent;
 
         public DamageType AbilityExtraType = DamageType.Shadow;
+
+        [Min(0)]
+        [Tooltip("More gold found in the dungeon (kills, caches, events), in percent, while the wearer " +
+                 "marches. Summed over every tier reached and every hero in the party - see GoldFind.")]
+        public int GoldFindPercent;
     }
 
     /// <summary>
@@ -130,6 +135,17 @@ namespace Assets.Scripts.Items
                     yield return bonus;
                 }
             }
+        }
+
+        /// <summary>The percent more gold found the tiers reached add (<see cref="ItemSetTier.GoldFindPercent"/>).</summary>
+        public static int GoldFindPercent(IEnumerable<ItemSO> worn)
+        {
+            int percent = 0;
+            foreach (var tier in ActiveTiers(worn))
+            {
+                percent += Math.Max(0, tier.GoldFindPercent);
+            }
+            return percent;
         }
 
         /// <summary>What the tiers reached add to the wearer's ability damage.</summary>

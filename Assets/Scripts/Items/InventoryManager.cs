@@ -309,6 +309,46 @@ namespace Assets.Scripts.Items
         /// Pays a material price, all or nothing. Saves immediately unless a dungeon has deferred
         /// saves — spending happens at the hub, where nothing is deferred.
         /// </summary>
+        /// <summary>
+        /// One owned <paramref name="item"/> becomes its <see cref="ItemSO.InfusesInto"/>, worn where it was
+        /// worn (<see cref="InventoryOperations.Infuse"/>). False when none is owned or it infuses into nothing.
+        /// </summary>
+        public bool Infuse(ItemSO item)
+        {
+            var result = item != null ? item.InfusesInto : null;
+            string heroBefore = null;
+            foreach (var candidate in _saveData.Items)
+            {
+                if (item != null && candidate.ItemKey == item.Key && !string.IsNullOrEmpty(candidate.EquippedSlot))
+                {
+                    heroBefore = candidate.EquippedHeroKey;
+                    break;
+                }
+            }
+            var entry = InventoryOperations.Infuse(_saveData.Items, item, result);
+            if (entry == null)
+            {
+                return false;
+            }
+
+            RebuildEquippedCache();
+            if (!_deferSaves)
+            {
+                Save();
+            }
+            GameEvents.Publish(new ItemRemoved { Item = item, Quantity = 1, Reason = ItemRemovalReason.Infused });
+            GameEvents.Publish(new ItemAcquired { Item = result, Quantity = 1, Source = EconomySource.RoomEvent });
+            if (!string.IsNullOrEmpty(heroBefore))
+            {
+                GameEvents.Publish(new ItemEquipChanged { Item = item, HeroKey = heroBefore, Equipped = false });
+                if (!string.IsNullOrEmpty(entry.EquippedHeroKey))
+                {
+                    GameEvents.Publish(new ItemEquipChanged { Item = result, HeroKey = entry.EquippedHeroKey, Equipped = true });
+                }
+            }
+            return true;
+        }
+
         public bool SpendMaterials(IList<MaterialCost> cost)
         {
             if (!InventoryOperations.SpendMaterials(_saveData.Items, cost, GetItemSO))
