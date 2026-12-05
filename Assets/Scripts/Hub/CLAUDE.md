@@ -607,7 +607,9 @@ and a page like the Hall of Knowledge, its own Up/Down cursor, Enter presses the
   and `LevelCleared` at `BeforeSceneLoad` and writes `Quests.json` there and then, wipe or no wipe.
   Called-in bodies count too. Rules are the pure **`QuestOps`** (`QuestOpsTests`); the writes are
   `QuestRewards` (a claim is saved before it pays).
-- **Rewards:** an item and a count (a recipe already known is skipped), gold, and `RewardXp` banked on
+- **Rewards:** an item and a count (a recipe already known is skipped), a second item (`RewardMaterial` +
+  `RewardMaterialCount`, the **Echo Stone** on every quest since 2026-12-05: 1 for the light ones, 2 for
+  Thin the Ranks, the undead and the demons, 3 for the two bosses), gold, and `RewardXp` banked on
   **every owned hero, benched ones included** (`HeroRoster.GrantXpToOwned`). A quest-reward recipe
   counts as a recipe source for `CraftingContentTests`.
 - The town's gold pip shows while a board quest is untaken or waiting to be collected.
@@ -635,6 +637,10 @@ and a page like the Hall of Knowledge, its own Up/Down cursor, Enter presses the
   | Learning the Hard Way | 3 wipes | 150 gold, 20 XP | - |
   | The Long Way Down | 5 floors | 200 gold, 30 XP | - |
   | Thin the Ranks | 30 enemies | 150 gold, 20 XP | - |
+
+  **The Echo Stone comes from quests and nothing else** (owner, 2026-12-05): it buys the ability charge nodes
+  on the sphere grids (the Heroes guide). `MaterialContentTests.TheEchoStone_ComesOnlyFromQuests` fails if it
+  lands on a drop table.
 
   A quest whose enemies are behind the player (undead in the Ashen Deep) is still doable on a revisit;
   the bot cannot do it, since it never revisits. **The bot plays the board** (`BotHub.Quests`): accepts

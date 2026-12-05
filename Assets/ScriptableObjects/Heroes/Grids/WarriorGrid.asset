@@ -1378,3 +1378,171 @@ MonoBehaviour:
     SummonAmount: 1
     Neighbors:
     - warrior-slash
+  - Key: warrior-slash-charge
+    Kind: 12
+    XpCost: 20
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -75, y: -50}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Slash
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-slash
+  - Key: warrior-sunder-basic-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -105, y: 175}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Sunder
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-sunder-basic
+  - Key: warrior-a-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -85, y: -485}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: ShieldUp
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-a-3
+  - Key: warrior-c-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 85, y: -480}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Hamstring
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-c-3
+  - Key: warrior-a-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -500, y: -635}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Bulwark
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-a-6
+  - Key: warrior-b-6-charge
+    Kind: 12
+    XpCost: 245
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 520, y: -665}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Cleave
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-b-6
+  - Key: warrior-c-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 90, y: -900}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: PressTheAttack
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - warrior-c-6

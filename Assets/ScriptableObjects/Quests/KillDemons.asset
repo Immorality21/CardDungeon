@@ -23,5 +23,7 @@ MonoBehaviour:
   - DrownedMarch
   RewardItem: {fileID: 11400000, guid: ecb70ed487974753bcb7044b90ac66f4, type: 2}
   RewardItemCount: 1
+  RewardMaterial: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+  RewardMaterialCount: 2
   RewardGold: 120
   RewardXp: 40

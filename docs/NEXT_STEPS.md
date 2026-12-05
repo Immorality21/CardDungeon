@@ -291,8 +291,11 @@ backlog.**
   replacing summons alone.** Measure first to size the buff (the simulator's summon sweeps: same party and fights,
   each summon in turn, split by type, priced for what each costs), then tune the non-replacing ones. Summons stay
   once per level. `PLAYTEST_2026-11-28.md`, `BALANCING.md`, `plans/SPECIALIZATION.md` §4.
-- **First: ability charge nodes on the sphere grids** (owner, playtest 2026-11-28 finding 10) - nodes that give
-  abilities extra uses on most heroes' grids, before the first real demo. Charges are a balance lever (the loadout is
+- **First: ability charge nodes on the sphere grids** (owner, playtest 2026-11-28 finding 10) - ✅ **built 2026-12-05**:
+  a +1 charge spur off most abilities on every grid, priced in XP plus **Echo Stones**, a material only tavern quests pay
+  (1 near the root, up to 5 deep; Heroes and Hub guides, `PLAYTEST_2026-11-28.md`). Open: measure it with the bot or
+  simulator (the model buys the nodes as if stones were free), and the owner's review of the name and the counts. The
+  original entry: nodes that give abilities extra uses on most heroes' grids, before the first real demo. Charges are a balance lever (the loadout is
   scarce on purpose), so check with the bot or simulator after. Abilities only: no grid sells a summon a second use.
   Read the Hero Workbook for each hero's vision while placing them.
 - **Class items** (owner, 2026-11-14) - ✅ **built the same day**: `ItemSO.UsableBy`, and a class weapon per hero as a rare

@@ -220,12 +220,50 @@ namespace Tests.EditMode
                 EveryDrop()
                     .Where(entry => entry.Drop != null && entry.Drop.Item != null)
                     .Select(entry => entry.Drop.Item.Key));
+            // A quest reward is a source too: the Echo Stone comes from nowhere else (2026-12-05).
+            yielded.UnionWith(QuestRewardKeys());
 
             var orphans = Materials().Where(m => !yielded.Contains(m.Key)).Select(m => m.name).ToList();
 
             CollectionAssert.IsEmpty(orphans,
-                $"Material(s) {string.Join(", ", orphans)} appear in no EnemySO.LootTable and no "
-                + "LevelDefinitionSO.MaterialTable. Give them a source or delete them.");
+                $"Material(s) {string.Join(", ", orphans)} appear in no EnemySO.LootTable, no "
+                + "LevelDefinitionSO.MaterialTable and no quest reward. Give them a source or delete them.");
+        }
+
+        /// <summary>
+        /// The Echo Stone buys ability charge nodes on the sphere grid, and charges are a balance lever
+        /// (the loadout is scarce on purpose). It is quest-only by design (owner, 2026-12-05): on a drop
+        /// table it would be farmed, and the charge nodes would stop being a slow, chosen spend.
+        /// </summary>
+        [Test]
+        public void TheEchoStone_ComesOnlyFromQuests()
+        {
+            var tabled = EveryDrop()
+                .Where(entry => entry.Drop != null && entry.Drop.Item != null && entry.Drop.Item.Key == EchoStoneKey)
+                .Select(entry => entry.Source)
+                .ToList();
+            CollectionAssert.IsEmpty(tabled,
+                $"The Echo Stone is on a drop table ({string.Join(", ", tabled)}). It is a quest-only material.");
+            Assert.IsTrue(QuestRewardKeys().Contains(EchoStoneKey), "No quest pays the Echo Stone, so nothing does.");
+        }
+
+        private const string EchoStoneKey = "EchoStone";
+
+        private static HashSet<string> QuestRewardKeys()
+        {
+            var keys = new HashSet<string>();
+            foreach (var quest in LoadAll<Assets.Scripts.Hub.Quests.QuestSO>())
+            {
+                if (quest.RewardItem != null)
+                {
+                    keys.Add(quest.RewardItem.Key);
+                }
+                if (quest.RewardMaterial != null && quest.RewardMaterialCount > 0)
+                {
+                    keys.Add(quest.RewardMaterial.Key);
+                }
+            }
+            return keys;
         }
 
         [Test]

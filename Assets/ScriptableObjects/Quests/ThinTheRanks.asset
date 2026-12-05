@@ -22,5 +22,7 @@ MonoBehaviour:
   RequiredRunKeys: []
   RewardItem: {fileID: 0}
   RewardItemCount: 1
+  RewardMaterial: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+  RewardMaterialCount: 2
   RewardGold: 150
   RewardXp: 20

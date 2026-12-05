@@ -1199,3 +1199,171 @@ MonoBehaviour:
     SummonAmount: 1
     Neighbors:
     - mage-sig
+  - Key: mage-sig-charge
+    Kind: 12
+    XpCost: 20
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -80, y: -45}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: LightningBolt
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-sig
+  - Key: mage-ice-basic-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -195, y: 70}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: IceShard
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-ice-basic
+  - Key: mage-fire-basic-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 0, y: 185}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Fireball
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-fire-basic
+  - Key: mage-a-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -210, y: -280}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: StormCloak
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-a-3
+  - Key: mage-c-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 215, y: -295}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: FireCloak
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-c-3
+  - Key: mage-a-6-charge
+    Kind: 12
+    XpCost: 245
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -620, y: -465}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: ChainLightning
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-a-6
+  - Key: mage-b-6-charge
+    Kind: 12
+    XpCost: 245
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 85, y: -935}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: WaterSplash
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - mage-b-6

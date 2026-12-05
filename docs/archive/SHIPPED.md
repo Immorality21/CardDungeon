@@ -3,6 +3,10 @@
 What has shipped, newest first, moved out of `docs/NEXT_STEPS.md` on 2026-11-14 so the index stays short. Add a
 line here when something ships; the reasoning lives in the plan files, `docs/BALANCING.md` and the subsystem guides.
 
+- **Ability charge nodes and the Echo Stone** (2026-12-05) — the Heroes and Hub guides. +1 charge spurs off most
+  abilities on every grid, priced in XP and Echo Stones (1-5 by depth); the Echo Stone is a quest-only material,
+  1-3 per tavern quest (`QuestSO.RewardMaterial`), guarded by `MaterialContentTests.TheEchoStone_ComesOnlyFromQuests`.
+
 - **"Found in" on the Hall's monster page, bows and daggers** (2026-11-14) — the Enemies and Hub guides. Each monster
   lists the levels and floors it is met on (unreached levels counted, not named). Three Ranger-only bows and three
   Rogue-only daggers in the shop; the Ranger left the swords.

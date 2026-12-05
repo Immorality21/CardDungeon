@@ -1047,7 +1047,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 20
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -90, y: 30}
@@ -1069,7 +1071,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 155
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -315, y: -530}
@@ -1091,7 +1095,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 295
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -740, y: -500}
@@ -1113,7 +1119,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 410
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 5
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -1010, y: -640}
@@ -1135,7 +1143,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 155
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -105, y: -620}
@@ -1157,7 +1167,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 295
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: 110, y: -840}
@@ -1179,7 +1191,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 410
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 5
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: 190, y: -1100}

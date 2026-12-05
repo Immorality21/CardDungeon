@@ -123,6 +123,10 @@ namespace Assets.Scripts.Hub.Quests
             {
                 InventoryManager.Instance.AddItem(quest.RewardItem, quest.RewardItemCount, EconomySource.Quest);
             }
+            if (quest.RewardMaterial != null && quest.RewardMaterialCount > 0 && InventoryManager.Instance != null)
+            {
+                InventoryManager.Instance.AddItem(quest.RewardMaterial, quest.RewardMaterialCount, EconomySource.Quest);
+            }
             if (quest.RewardGold > 0 && MetaProgressManager.Instance != null)
             {
                 MetaProgressManager.Instance.AddGold(quest.RewardGold, EconomySource.Quest);

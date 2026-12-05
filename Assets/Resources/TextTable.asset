@@ -1926,6 +1926,17 @@ MonoBehaviour:
       guard it carry any.
     Reviewed: 0
     Note: 
+  - Key: item.echo-stone.name
+    Values:
+    - Echo Stone
+    Reviewed: 0
+    Note: quest-only material, buys ability charge nodes on the sphere grid
+  - Key: item.echo-stone.description
+    Values:
+    - Rings with the last word spoken over it, and says it again. No monster carries
+      one; the people who owe you a favour do.
+    Reviewed: 0
+    Note: 
   - Key: item.oak-staff.name
     Values:
     - Oak Staff

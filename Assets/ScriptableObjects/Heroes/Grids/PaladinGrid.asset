@@ -1313,3 +1313,171 @@ MonoBehaviour:
     SummonAmount: 1
     Neighbors:
     - paladin-c-7
+  - Key: paladin-sig-charge
+    Kind: 12
+    XpCost: 20
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -75, y: -50}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: HolyStrike
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-sig
+  - Key: paladin-touch-basic-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -105, y: 175}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: HolyTouch
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-touch-basic
+  - Key: paladin-a-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -210, y: -280}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: DivineProtection
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-a-3
+  - Key: paladin-b-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -80, y: -495}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Smite
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-b-3
+  - Key: paladin-a-6-charge
+    Kind: 12
+    XpCost: 245
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -485, y: -570}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Ward
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-a-6
+  - Key: paladin-b-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 80, y: -940}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Consecrate
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-b-6
+  - Key: paladin-c-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 705, y: -510}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Renew
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - paladin-c-6

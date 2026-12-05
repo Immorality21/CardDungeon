@@ -1156,3 +1156,195 @@ MonoBehaviour:
     SummonAmount: 1
     Neighbors:
     - rogue-c-2
+  - Key: rogue-sig-charge
+    Kind: 12
+    XpCost: 20
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 80, y: -45}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Backstab
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-sig
+  - Key: rogue-steal-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -105, y: 175}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Steal
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-steal
+  - Key: rogue-a-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -175, y: -245}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: PoisonDart
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-a-3
+  - Key: rogue-b-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 190, y: -295}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: SmokeBomb
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-b-3
+  - Key: rogue-c-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -80, y: -495}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Mug
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-c-3
+  - Key: rogue-a-6-charge
+    Kind: 12
+    XpCost: 245
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 3
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -625, y: -530}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Eviscerate
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-a-6
+  - Key: rogue-b-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 485, y: -630}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Vanish
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-b-6
+  - Key: rogue-c-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 90, y: -900}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Maim
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - rogue-c-6

@@ -6,6 +6,14 @@ played (owner, 2026-11-02: no ticking off); anything that turns out wrong become
 
 *Cleared by the owner 2026-11-27.*
 
+## Ability charge nodes and the Echo Stone (2026-12-05)
+
+- [ ] **Charge nodes on every grid** - a "+1 charge" spur off most abilities on every hero's grid (cyan-ringed
+      ability-upgrade orbs), priced in XP **and Echo Stones**: 1 near the root, 2 on a branch's first ability,
+      3-5 further out. Do they read clearly on the grid, and does the price feel right?
+- [ ] **Echo Stones from the tavern** - every quest pays 1-3 on top of its old reward, and nothing else drops
+      them. Check the quest page lists them and that collecting pays them.
+
 ## The potion belt on the level entry, and the full-screen story map (2026-11-27)
 
 - [ ] **Packing the belt on the way in** - the belt is gone from the campfire and sits under the party on the

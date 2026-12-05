@@ -23,5 +23,7 @@ MonoBehaviour:
   - Catacombs
   RewardItem: {fileID: 11400000, guid: c0de5211aa080000000000000000ab08, type: 2}
   RewardItemCount: 2
+  RewardMaterial: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+  RewardMaterialCount: 3
   RewardGold: 150
   RewardXp: 40

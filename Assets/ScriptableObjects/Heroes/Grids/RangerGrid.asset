@@ -455,7 +455,9 @@ MonoBehaviour:
     Kind: 12
     XpCost: 295
     UnlockedByDefault: 0
-    MaterialCosts: []
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
     EssenceCost: 0
     RequiredNodes: []
     Position: {x: -455, y: -780}
@@ -1332,3 +1334,147 @@ MonoBehaviour:
     SummonAmount: 1
     Neighbors:
     - ranger-sig
+  - Key: ranger-sig-charge
+    Kind: 12
+    XpCost: 20
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 80, y: -45}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: AimedShot
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-sig
+  - Key: ranger-snare-basic-charge
+    Kind: 12
+    XpCost: 30
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 1
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -105, y: 175}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Snare
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-snare-basic
+  - Key: ranger-a-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -165, y: -255}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: PoisonDart
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-a-3
+  - Key: ranger-c-3-charge
+    Kind: 12
+    XpCost: 90
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 2
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: -80, y: -495}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: HuntersMark
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-c-3
+  - Key: ranger-b-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 550, y: -510}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: Hush
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-b-6
+  - Key: ranger-c-6-charge
+    Kind: 12
+    XpCost: 295
+    UnlockedByDefault: 0
+    MaterialCosts:
+    - Material: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+      Amount: 4
+    EssenceCost: 0
+    RequiredNodes: []
+    Position: {x: 90, y: -900}
+    Gains:
+      Values: []
+    ResistType: 0
+    ResistPercent: 0
+    GrantedMagicKey: FlushingShot
+    GrantedCharges: 2
+    AwakenedMagicKey: 
+    UpgradeType: 4
+    UpgradeAmount: 1
+    GrantedSummonKey: 
+    GrantedUltraKey: 
+    SummonAmount: 1
+    Neighbors:
+    - ranger-c-6

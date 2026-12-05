@@ -91,6 +91,15 @@
   **Showcase: the Ranger** - Aimed Shot +2 power and +15% crit (off the signature), Poison Dart +1 turn
   and +15% to land, Volley +15% crit (`ranger-a-volley-crit`) and +1 charge, Hush +15% to land. Other
   heroes' upgrade spurs go through the Hero Workbook.
+- **Charge nodes cost Echo Stones** *(owner, 2026-12-05, playtest 2026-11-28 finding 10)*. Every grid has a
+  `<ability-node>-charge` spur (`MagicUpgrade`, Charges +1) off most abilities: the root, the second free
+  ability, each branch's first ability and the deeper ones (about seven a hero; the Warlock's seven and the
+  Ranger's `ranger-a-volley-charge` were there first). Besides XP on the depth curve, each costs **Echo Stones**
+  (`MaterialCosts`), a material only tavern quests pay: by the spur's depth 1-3 → 1, 4-6 → 2, 7-9 → 3,
+  10-11 → 4, 12+ → 5. Charges are the run's scarce allowance, so the stone keeps them a slow, chosen spend.
+  **A new charge node gets an Echo Stone price on the same scale.** No grid sells a summon a second use
+  (summons stay once per level). The balance model buys these nodes for their XP alone (materials live outside
+  `CanActivate`), so it overstates how many charges a real party holds.
 - **`MagicKnown` nodes are the *only* source of magic in the game** *(since 2026-09-04, when Draw was removed — see `docs/plans/SPECIALIZATION.md` §9b)*. A node teaches `GrantedMagicKey` permanently, at `GrantedCharges` per run.
 
   **Learning is not carrying.** A `MagicKnown` node used to bring its own slot, because under Draw the two were the same thing. Now the grid only grows what a hero *knows*, while slots stay scarce (`EquippedMagicState.DefaultSlotCount`, **2**, plus one per `MagicSlot` node), and the gap between the two is the whole reason a kit is a decision. `SphereGridOps.SlotBonusForNodes` therefore counts **MagicSlot only**; the choice of which known spells fill the slots is made on the hub Inventory screen's **Abilities** tab and resolved by `MagicLoadoutOps.Resolve`.

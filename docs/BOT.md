@@ -91,6 +91,10 @@ buildings. The odds used are the true chance, which can be better than the playe
   checks the payout against the quest (item count, gold, XP on every owned hero), takes everything on the
   board and rerolls only revisit quests, since it never revisits. Each town visit reports `QuestsCollected`,
   `QuestMismatches`, the board and a `QuestLog` line per accept, reroll and collect.
+- **Charge nodes and Echo Stones** (2026-12-05): the grid spend leaves out a node whose materials are not in hand
+  (`GreedySpend`'s `canBuy`) instead of stopping there, which stalled every grid on its cheap Echo Stone charge spur.
+  Each town visit reports `ChargeNodesBought`, `NodesBlocked` (charge nodes on the frontier it could not pay for) and
+  `EchoStonesLeft`; each floor `ChargesAtStart` / `ChargesAtEnd` ("12/18", the party's ability charges).
 
 - **Class items** (2026-11-14): each game records the class items (`ItemSO.UsableBy`) the party owns when it ends
   (`BotGame.ClassItems`), the only place the rare floor boss drops (`RunLevelEntry.BossDrops`) show; the console is

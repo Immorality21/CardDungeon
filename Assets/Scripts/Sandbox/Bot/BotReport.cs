@@ -55,6 +55,10 @@ namespace Assets.Scripts.Sandbox.Bot
         public int RoomsSeen;
         public int RoomsTotal;
         public float HealthAtEnd;
+        /// <summary>Ability charges in the party's slots when the floor opened and when it closed, over
+        /// their total (2026-12-05, for the charge nodes): "12/14". A refuge on the floor refills between.</summary>
+        public string ChargesAtStart = "";
+        public string ChargesAtEnd = "";
         public int PotionsBetweenRooms;
         public List<BotFight> Fights = new List<BotFight>();
         public List<BotEvent> Events = new List<BotEvent>();
@@ -96,6 +100,13 @@ namespace Assets.Scripts.Sandbox.Bot
         public int QuestMismatches;
         public string QuestBoard = "";
         public List<string> QuestLog = new List<string>();
+
+        /// <summary>Ability charge nodes (MagicUpgrade, Charges) bought this visit, the ones the grid
+        /// spend wanted but could not pay the materials for (the Echo Stone), and the Echo Stones held
+        /// when the visit ended (2026-12-05).</summary>
+        public int ChargeNodesBought;
+        public List<string> NodesBlocked = new List<string>();
+        public int EchoStonesLeft;
     }
 
     /// <summary>One whole playthrough from a new save.</summary>

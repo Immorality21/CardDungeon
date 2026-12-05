@@ -334,7 +334,7 @@ namespace Assets.Scripts.Sandbox.Bot
             if (_floor == null)
             {
                 var entry = DungeonManager.ActiveRun?.Levels[DungeonManager.RunLevelIndex];
-                _floor = new BotFloor { Level = entry?.LevelName ?? "?" };
+                _floor = new BotFloor { Level = entry?.LevelName ?? "?", ChargesAtStart = Charges() };
                 _potionReserve = -1;
                 _run.Floors.Add(_floor);
                 _eventsDone.Clear();
@@ -357,6 +357,7 @@ namespace Assets.Scripts.Sandbox.Bot
                 _floor.RoomsSeen = rooms.Count(r => r != null && r.IsExplored);
                 _floor.HealthAtEnd = PartyHealth();
             }
+            _floor.ChargesAtEnd = Charges();
             _floor = null;
             _ui = null;
         }
@@ -369,6 +370,30 @@ namespace Assets.Scripts.Sandbox.Bot
         private static Party Party()
         {
             return GameManager.Instance.Party;
+        }
+
+        /// <summary>The party's ability charges over their total, "12/14" (empty outside a dungeon).</summary>
+        private static string Charges()
+        {
+            var state = DungeonManager.HasInstance ? DungeonManager.Instance.MagicState : null;
+            if (state == null)
+            {
+                return "";
+            }
+            int left = 0;
+            int max = 0;
+            foreach (var hero in state.GetSaveData())
+            {
+                foreach (var slot in hero.Slots)
+                {
+                    if (slot != null && !string.IsNullOrEmpty(slot.MagicKey))
+                    {
+                        left += slot.Charges;
+                        max += slot.MaxCharges;
+                    }
+                }
+            }
+            return $"{left}/{max}";
         }
 
         private static float PartyHealth()

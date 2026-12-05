@@ -1117,13 +1117,18 @@ namespace Assets.Scripts.Heroes
         /// in, so plain cheapest-first bought all three branch openers and stalled on dead weight
         /// where it used to buy stats; this way the model commits to one branch first, as a player
         /// does. Negative (the default) is plain cheapest-first, which a full-grid spend needs.</para>
+        ///
+        /// <para><paramref name="canBuy"/>, when given, leaves out every node it refuses, as if it were
+        /// not on the frontier. The bot passes "its materials are in hand", so an Echo Stone charge node
+        /// it cannot pay for does not hold its XP (2026-12-05). The balance model passes nothing.</para>
         /// </summary>
         public static List<string> GreedySpend(
             SphereGridSO grid,
             IEnumerable<string> alreadyActivated,
             int budget,
             out int spent,
-            int baseSlots = -1)
+            int baseSlots = -1,
+            System.Func<SphereGridNode, bool> canBuy = null)
         {
             var activated = SanitizeActivated(grid, alreadyActivated);
             spent = 0;
@@ -1148,6 +1153,10 @@ namespace Assets.Scripts.Heroes
                         continue;
                     }
                     if (node.XpCost > budget - spent)
+                    {
+                        continue;
+                    }
+                    if (canBuy != null && !canBuy(node))
                     {
                         continue;
                     }

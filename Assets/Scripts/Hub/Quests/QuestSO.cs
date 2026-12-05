@@ -67,6 +67,13 @@ namespace Assets.Scripts.Hub.Quests
 
         [Min(1)] public int RewardItemCount = 1;
 
+        [Tooltip("A second item handed over beside Reward Item, for a quest that pays both - the Echo Stone, " +
+                 "the quest-only material that buys ability charge nodes on the sphere grid (2026-12-05). Empty: none.")]
+        public ItemSO RewardMaterial;
+
+        [Tooltip("How many of Reward Material. 0 pays none.")]
+        [Min(0)] public int RewardMaterialCount;
+
         [Min(0)] public int RewardGold;
 
         [Tooltip("Banked XP for every hero the player owns, benched ones included.")]

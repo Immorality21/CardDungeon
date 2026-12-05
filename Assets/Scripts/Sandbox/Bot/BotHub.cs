@@ -49,6 +49,7 @@ namespace Assets.Scripts.Sandbox.Bot
             }
 
             visit.GoldLeft = MetaProgressManager.Instance.Gold;
+            visit.EchoStonesLeft = InventoryManager.Instance.GetItems().Where(i => i.ItemKey == "EchoStone").Sum(i => i.Quantity);
             visit.XpLeft = heroes.Sum(h => HeroRoster.GetHeroSave(h)?.CurrentXp ?? 0);
             if (!MetaProgressManager.Instance.TutorialFinished)
             {
@@ -203,6 +204,8 @@ namespace Assets.Scripts.Sandbox.Bot
                 int goldBefore = MetaProgressManager.Instance.Gold;
                 int itemBefore = ItemCount(quest.RewardItem);
                 bool known = quest.RewardItem != null && InventoryManager.Instance.AlreadyKnown(quest.RewardItem);
+                bool materialIsItem = quest.RewardMaterial != null && quest.RewardMaterial == quest.RewardItem;
+                int materialBefore = materialIsItem ? 0 : ItemCount(quest.RewardMaterial);
 
                 if (!Assets.Scripts.Hub.Quests.QuestRewards.Collect(quest, roster))
                 {
@@ -215,9 +218,18 @@ namespace Assets.Scripts.Sandbox.Bot
                 var xpAfter = owned.Select(h => HeroRoster.GetHeroSave(h)?.CurrentXp ?? 0).ToList();
                 var xpGains = xpAfter.Select((x, i) => x - xpBefore[i]).ToList();
                 int wantItems = quest.RewardItem == null || known ? 0 : quest.RewardItemCount;
-                bool ok = gold == quest.RewardGold && items == wantItems && xpGains.All(g => g == quest.RewardXp);
+                int wantMaterials = quest.RewardMaterial == null ? 0 : quest.RewardMaterialCount;
+                if (materialIsItem)
+                {
+                    wantItems += wantMaterials;
+                    wantMaterials = 0;
+                }
+                int materials = materialIsItem || quest.RewardMaterial == null ? 0 : ItemCount(quest.RewardMaterial) - materialBefore;
+                bool ok = gold == quest.RewardGold && items == wantItems && materials == wantMaterials
+                          && xpGains.All(g => g == quest.RewardXp);
                 visit.QuestsCollected++;
                 visit.QuestLog.Add($"{quest.Key}: collected - {(quest.RewardItem != null ? quest.RewardItem.Key : "no item")} +{items} (want {wantItems}), "
+                                   + $"{(quest.RewardMaterial != null ? quest.RewardMaterial.Key : "no material")} +{materials} (want {wantMaterials}), "
                                    + $"gold +{gold} (want {quest.RewardGold}), XP +{string.Join("/", xpGains)} on {owned.Count} heroes (want {quest.RewardXp} each) "
                                    + (ok ? "OK" : "MISMATCH"));
                 if (!ok)
@@ -283,17 +295,57 @@ namespace Assets.Scripts.Sandbox.Bot
                 }
                 save = HeroRoster.GetHeroSave(hero);
                 var already = save.ActivatedNodes ?? new List<string>();
-                var plan = SphereGridOps.GreedySpend(hero.SphereGrid, already, save.CurrentXp, out _,
-                    EquippedMagicState.DefaultSlotCount);
-                foreach (var key in plan.Where(k => !already.Contains(k)).ToList())
+                // A node whose materials are not in hand (an Echo Stone charge node before the tavern) is
+                // left out of the plan rather than ending the spend: stopping on it stalled every grid on its
+                // cheap charge spur (2026-12-05). Two passes, since one stone can only pay one of the nodes
+                // planned together.
+                for (int pass = 0; pass < 2; pass++)
                 {
-                    if (!HeroRoster.TryActivateNode(hero, key))
+                    save = HeroRoster.GetHeroSave(hero);
+                    already = save.ActivatedNodes ?? new List<string>();
+                    var plan = SphereGridOps.GreedySpend(hero.SphereGrid, already, save.CurrentXp, out _,
+                        EquippedMagicState.DefaultSlotCount, CanPayNonXp);
+                    bool boughtAny = false;
+                    foreach (var key in plan.Where(k => !already.Contains(k)).ToList())
+                    {
+                        var node = hero.SphereGrid.Nodes.FirstOrDefault(n => n != null && n.Key == key);
+                        if (!HeroRoster.TryActivateNode(hero, key))
+                        {
+                            continue;
+                        }
+                        boughtAny = true;
+                        visit.NodesBought++;
+                        if (IsChargeNode(node))
+                        {
+                            visit.ChargeNodesBought++;
+                        }
+                    }
+                    if (!boughtAny)
                     {
                         break;
                     }
-                    visit.NodesBought++;
+                }
+                // What the spend would have wanted but the bag could not pay: charge nodes on the frontier.
+                save = HeroRoster.GetHeroSave(hero);
+                var owned = save.ActivatedNodes ?? new List<string>();
+                foreach (var node in SphereGridOps.Frontier(hero.SphereGrid, owned))
+                {
+                    if (IsChargeNode(node) && !CanPayNonXp(node))
+                    {
+                        visit.NodesBlocked.Add(node.Key);
+                    }
                 }
             }
+        }
+
+        private static bool CanPayNonXp(SphereGridNode node)
+        {
+            return !SphereGridOps.HasMaterialCost(node) || HeroRoster.CanPayMaterials(node);
+        }
+
+        private static bool IsChargeNode(SphereGridNode node)
+        {
+            return node != null && node.Kind == SphereNodeKind.MagicUpgrade && node.UpgradeType == AbilityUpgradeType.Charges;
         }
 
         /// <summary>

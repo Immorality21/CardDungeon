@@ -23,5 +23,7 @@ MonoBehaviour:
   - SealedArchive
   RewardItem: {fileID: 11400000, guid: 63d9cfdcfe534113b787496ecb8ee9e4, type: 2}
   RewardItemCount: 1
+  RewardMaterial: {fileID: 11400000, guid: c426d32a8ec7414cb7d23e799f57a851, type: 2}
+  RewardMaterialCount: 1
   RewardGold: 50
   RewardXp: 20

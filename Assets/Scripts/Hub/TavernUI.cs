@@ -276,6 +276,13 @@ namespace Assets.Scripts.Hub
                         : quest.RewardItem.DisplayName,
                     "cd-inv-detail__line");
             }
+            if (quest.RewardMaterial != null && quest.RewardMaterialCount > 0)
+            {
+                AddLine(quest.RewardMaterialCount > 1
+                        ? Loc.Format("hub.tavern.reward-count", ("count", quest.RewardMaterialCount), ("item", quest.RewardMaterial.DisplayName))
+                        : quest.RewardMaterial.DisplayName,
+                    "cd-inv-detail__line");
+            }
             if (quest.RewardGold > 0)
             {
                 AddLine(Loc.Format("hub.tavern.reward-gold", ("gold", quest.RewardGold)), "cd-inv-detail__line");
