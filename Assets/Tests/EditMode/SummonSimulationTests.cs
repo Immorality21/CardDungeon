@@ -190,6 +190,32 @@ namespace Tests.EditMode
             Assert.AreEqual(0f, rested.AverageSummonsUsed, "A refuge restores abilities, not summons.");
         }
 
+        [Test]
+        public void RunFloor_AFinaleAfterTheFirstFloor_KeepsTheSummonSavedForIt()
+        {
+            // A summon is once per level and a player saves it for the finale (2026-12-05): the
+            // finale's abilities are drained, its summon is not.
+            var finale = Settings();
+            finale.StartsWithFullCharges = false;
+            finale.SummonsAvailable = true;
+
+            var outcome = EncounterSimulator.RunFloor(Party(Summoner()), ThreeRoomsBossLast(), finale);
+
+            Assert.Greater(outcome.AverageSummonsUsed, 0f, "The summon saved for the finale is called there.");
+        }
+
+        [Test]
+        public void RunFloor_AFirstFloorThatIsNotTheFinale_LeavesTheSummonForLater()
+        {
+            var opening = Settings();
+            opening.StartsWithFullCharges = true;
+            opening.SummonsAvailable = false;
+
+            var outcome = EncounterSimulator.RunFloor(Party(Summoner()), ThreeRoomsBossLast(), opening);
+
+            Assert.AreEqual(0f, outcome.AverageSummonsUsed, "The level's one summon is kept for its last floor.");
+        }
+
         // --- the summon build ------------------------------------------------------------
 
         private static SphereGridSO DeepSummonGrid()

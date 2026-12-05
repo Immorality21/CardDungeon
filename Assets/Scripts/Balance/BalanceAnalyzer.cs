@@ -3527,6 +3527,8 @@ namespace Assets.Scripts.Balance
                 // Charges are a run resource: only floor 0 starts full. Granting every floor
                 // full charges is exactly the optimism the per-room simulation carries.
                 StartsWithFullCharges = level.Index == 0,
+                // A summon is once per level and saved for the finale: in hand on the run's last floor only.
+                SummonsAvailable = run.Levels.Count > 0 && level == run.Levels[run.Levels.Count - 1],
                 StartHealthFraction = entry.HealthShare,
                 RollRooms = () => RollFloorRooms(level),
                 UseUltras = ultras,
@@ -4087,6 +4089,9 @@ namespace Assets.Scripts.Balance
                         // Same rule as the floor sims: charges are a run resource, so only a run's
                         // first floor starts full. A finale almost never is one.
                         StartsWithFullCharges = level.Index == 0,
+
+                        // Only finales are swept, and the level's one summon is saved for its finale.
+                        SummonsAvailable = true,
 
                         // The straight-line party's health on arrival, whatever the sweep invests:
                         // simulating the run again per investment would multiply the sweep's cost.

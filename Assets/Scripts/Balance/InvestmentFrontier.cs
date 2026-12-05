@@ -667,6 +667,7 @@ namespace Assets.Scripts.Balance
                 RestRooms = source.RestRooms,
                 RestHealFraction = source.RestHealFraction,
                 StartsWithFullCharges = source.StartsWithFullCharges,
+                SummonsAvailable = source.SummonsAvailable,
                 StartHealthFraction = source.StartHealthFraction,
                 RollRooms = source.RollRooms,
                 UseSummons = source.UseSummons

@@ -853,6 +853,16 @@ namespace Assets.Scripts.Balance
             public bool StartsWithFullCharges = true;
 
             /// <summary>
+            /// Whether the heroes' summons are in hand on this floor. A summon is once per level (the
+            /// code's run) and a player saves it for the finale (owner, playtest 2026-11-28 finding 9), so
+            /// the analyzer sets this true on a run's last floor and false on every other. Null (the
+            /// default) follows <see cref="StartsWithFullCharges"/>, as before 2026-12-05 - which drained
+            /// every summon on any floor after the first, so the frontier never saw a summon on a finale
+            /// that was not also a first floor.
+            /// </summary>
+            public bool? SummonsAvailable;
+
+            /// <summary>
             /// Share of each hero's bar the party walks in with. Health is a run resource too (owner,
             /// 2026-11-01): a run's first floor starts whole, a later one on what the floor before it
             /// left (<c>BalanceAnalyzer</c> chains them). One number for the whole party on purpose: an
@@ -1024,6 +1034,7 @@ namespace Assets.Scripts.Balance
                     RestRooms = settings.RestRooms,
                     RestHealFraction = settings.RestHealFraction,
                     StartsWithFullCharges = settings.StartsWithFullCharges,
+                    SummonsAvailable = settings.SummonsAvailable,
                     StartHealthFraction = settings.StartHealthFraction,
                     RollRooms = settings.RollRooms,
                     UseSummons = settings.UseSummons
@@ -1058,9 +1069,14 @@ namespace Assets.Scripts.Balance
             // Cloned once, then carried through every room: health, the dead, and charges all persist,
             // which is the whole point.
             var heroes = party.CloneUnits();
+            bool summonsInHand = settings.SummonsAvailable ?? settings.StartsWithFullCharges;
             if (!settings.StartsWithFullCharges)
             {
-                DrainCharges(heroes);
+                DrainAbilityCharges(heroes);
+            }
+            if (!summonsInHand)
+            {
+                DrainSummonCharges(heroes);
             }
             WoundTo(heroes, settings.StartHealthFraction);
 
@@ -1140,25 +1156,35 @@ namespace Assets.Scripts.Balance
             return trial;
         }
 
-        /// <summary>Empties every hero's charges - abilities and summons - for a floor that is not
-        /// the run's first. Both are run resources.</summary>
-        private static void DrainCharges(List<SimUnit> heroes)
+        /// <summary>Empties every hero's ability charges for a floor that is not the run's first: they
+        /// are a run resource, and assuming none are left errs hard.</summary>
+        private static void DrainAbilityCharges(List<SimUnit> heroes)
+        {
+            foreach (var hero in heroes)
+            {
+                if (hero?.MagicSlots == null)
+                {
+                    continue;
+                }
+                foreach (var slot in hero.MagicSlots)
+                {
+                    if (slot != null)
+                    {
+                        slot.Charges = 0;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Empties every hero's summon charges: a floor where the level's one summon is not in
+        /// hand (spent earlier, or saved for the finale).</summary>
+        private static void DrainSummonCharges(List<SimUnit> heroes)
         {
             foreach (var hero in heroes)
             {
                 if (hero == null)
                 {
                     continue;
-                }
-                if (hero.MagicSlots != null)
-                {
-                    foreach (var slot in hero.MagicSlots)
-                    {
-                        if (slot != null)
-                        {
-                            slot.Charges = 0;
-                        }
-                    }
                 }
                 if (hero.Summons != null)
                 {

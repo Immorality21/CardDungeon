@@ -397,7 +397,11 @@ pool of health, potions and charges, with refuges spread through the order. Thre
 see — attrition compounding room to room, the fact that **nothing revives** mid-floor (so a hero lost
 early compounds for every room after), and a potion belt that is spent rather than refilled per fight.
 `StartsWithFullCharges` is true only for floor 0, matching charges being a run resource. A later floor
-drains every charge rather than carrying what is left, which errs hard, and a refuge refills them.
+drains every ability charge rather than carrying what is left, which errs hard, and a refuge refills them.
+**Summons are held for the finale** (`FloorSimSettings.SummonsAvailable`, 2026-12-05): a summon is once per
+level and a player saves it, so the analyzer puts it in hand on a run's last floor and nowhere else (the
+frontier sweeps only finales, so always). Until then the drain emptied summons too, and no finale past a
+run's first floor ever saw one. Left null it follows `StartsWithFullCharges`, the old rule.
 **Health and the belt are chained too** (2026-11-01): `RunFloorSimulations` enters each floor on the last
 one's average ending health (`FloorSimSettings.StartHealthFraction`) and what is left of the belt
 (`BalanceAnalyzer.RunEntry`), so a floor's wipe rate reads *given the party got here*. One party-wide
