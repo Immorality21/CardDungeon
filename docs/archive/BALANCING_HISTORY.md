@@ -3398,3 +3398,60 @@ Writhing Spawn Intelligence, Watcher Spirit; Blood Idol health only). Small by d
 **Found, not fixed:** `EncounterSimulator.DrainCharges` empties summon charges on every floor after a run's first,
 so the frontier (§5be) priced every non-first finale with no summon. Summons are once per level and saving one for
 the finale is real play.
+**Fixed 2026-12-05** (`FloorSimSettings.SummonsAvailable`, the summon held for a run's last floor): with the model's
+own party only the Blood Stair's finale moves (29% -> 16% wipes) and the Seeping Cistern's (end health 79% -> 83%).
+
+## §5bh — "Full-grid damage one-shots rooms", measured by grid share (2026-12-05)
+
+The 2026-10-17 apply pass saw full-grid kits empty rooms in one action (Flushing Shot on a marked hound: 200). Measured
+here on every finale with the model's own heroes and gear, rebuilt at more XP (`PartyBaseline.Build`, loadout by
+`AssignMagicLoadout`, the average floor of `BuildFloorRooms`, both made public for this), Adaptive, summons off, full
+charges, 60 trials. "Turns/room" counts every unit's turn, so with 4 heroes and 2-3 enemies about 3 is one round.
+
+- **The model's straight-line party never gets near it**: it ends the campaign on **14%** of its grids (4% at the
+  Drowned March), and its rooms take 6-17 turns. A one-game bot party ended on **19-28%** (Warrior 28%), about twice the
+  model, which is likely why the bot clears the four finales the model reads as walls (owner: intended to be hard).
+- **The rise is early, not deep.** On the late finales, turns/room by grid share:
+
+  | finale | 15% | 30% | 45% | 60% | 75% | 100% |
+  |---|---|---|---|---|---|---|
+  | Mire Throne | 3.9 | 2.5 | 2.2 | 2.0 | 2.0 | 1.6 |
+  | Emberfall | 6.1 | 4.5 | 3.7 | 3.4 | 3.4 | 3.2 |
+  | Hollow Vault | 4.6 | 4.0 | 3.6 | 3.7 | 3.6 | 3.2 |
+  | Altar of the Last Initiate | 14.4 | 12.0 | 12.5 | 10.3 | 10.5 | 9.4 |
+  | Mother Pool | 7.1 | 4.7 | 5.5 | 4.2 | 4.8 | 3.9 |
+
+  Past ~30% every floor that exists is outgrown and the last 70% of a grid moves it little. The one-shot is a party
+  far above the content, not a damage spike in the deep nodes, so nothing was nerfed (design first: a damage cut would
+  hit the 15-30% party the campaign is tuned for).
+- **What it leaves open:** the campaign is under 20% built, so today's content tops out where a 14-28% party meets it;
+  a full grid only ever faces revisits. Whether Fear levels keep a high-grid party challenged is the check that
+  matters for the late game, not measured yet.
+
+
+## §5bi — Why the frontier sweep takes 40 minutes, and ask-only summon sweeps (2026-12-05)
+
+§5be (2,575 s, "four times the ~630 s of 2026-11-01, cause unmeasured") blamed summons that stay and play their
+moves. Measured (ad-hoc harness through the MCP, not checked in):
+
+- **Summons are not it.** Every finale, the model party at 3,000 XP, 30 trials, each summon build with summons on and
+  off: a summon adds 10-30% to a floor's cost, never a stalemate (no fight ran out its 300 turns). A 120-trial floor
+  costs 0.2-0.8 s. The summon count on the grids is the same 24 on 2026-11-01, 11-13 and today.
+- **The cost is the shape of the sweep.** Each finale is swept once plain and once per summon (24), and a sweep walks
+  up to 4 widths x 6 gold steps x 9 XP steps. The Blood Stair: the plain sweep fought 149 floors (30 s); each summon
+  sweep 42-82 new ones (10-14 s; the rest were cached as the plain party). So the summon sweeps are about 90% of a
+  finale's fights. Hard finales cost the most: an ask near the top of the ladder means every narrow party walks its
+  whole XP ladder first.
+- **What made it 4x slower than 2026-11-01 is still not pinned**, and is not worth a bisect: the likeliest is that the
+  finales got harder in the 2026-10-31/11-01 passes (asks of 8,000-15,000 walk most of the surface), not a slower
+  simulator.
+
+**Built:** `FrontierSweepSettings.AskOnly`, set for the summon sweeps. They are read only for the ask and whether
+anything clears (`EvaluateSummonFrontier`), so they skip the "stops being a threat" pass and never fight a mix that
+costs as much as the cheapest clear already found. Both readings stay exact (a test compares them with the full
+sweep; on the Blood Stair the four summon asks it tried were unchanged, 8,265). Only the warning's list of a summon's
+frontier points gets shorter. **Saving: about a third of each summon sweep** (Blood Stair, four summons: 49 s -> 33 s),
+so the whole run should drop from ~43 to roughly 30-35 minutes; not re-timed end to end.
+
+Bigger savings change what is measured, left for the owner: fewer trials for the summon sweeps, or stopping each at the
+plain ask (report "no cheaper" instead of the summon's own, higher ask).

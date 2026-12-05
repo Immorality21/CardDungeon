@@ -115,7 +115,10 @@ In order. The balance pass starts only when this list is empty.
 
 Then the balance pass, starting with what this pass already showed:
 - ~~**Full-grid heroes are far too fast**~~ *Fixed 2026-11-01*: speed is 15 + Agility (`BALANCING.md` §5as).
-- **Full-grid damage one-shots rooms** (Flushing Shot on a marked hound: 200; Cleric, Mage the same).
+- **Full-grid damage one-shots rooms** (Flushing Shot on a marked hound: 200; Cleric, Mage the same) - ✅ **measured
+  2026-12-05** (`BALANCING_HISTORY.md` §5bh): a party far above the content, not a deep-node spike; rooms stop lasting
+  past ~30% of a grid, and the model's party ends the campaign on 14%. Nothing nerfed. Open: whether Fear levels keep a
+  high-grid party challenged.
 - ~~**`BalanceRegressionTests.RunDifficultyEscalates` fails**~~ Green since (suite 1,794 / 0, 2026-11-01).
 - Every number of the 2026-10-11 pass is a first draft.
 
@@ -319,7 +322,7 @@ backlog.**
   3 of the summon's turns, and every unit summon has one more move (Cards guide). **Measured 2026-11-13**: the
   simulator plays summon moves now (`SummonMovePolicy`, shared with the bot), and the frontier finds no summon
   that lowers any finale's ask - a summon build costs more than a breadth build (`BALANCING.md` §5be). Open:
-  the frontier sweep got about 4x slower, cause not bisected. Later: grid nodes that teach a summon a move.
+  the frontier sweep got about 4x slower: not the summons (they add 10-30% a floor) but 24 summon sweeps per finale over harder finales; the summon sweeps now measure the ask only, about a third faster (2026-12-05, `BALANCING_HISTORY.md` §5bi). Later: grid nodes that teach a summon a move.
   `plans/SPECIALIZATION.md` §4b.
 - **No way back to town mid-run** (owner, 2026-10-30) — ✅ **built the same day**: a mid-run level
   clear offers only Continue, the pause menu's Leave became **Quit to Title** (the title's Continue

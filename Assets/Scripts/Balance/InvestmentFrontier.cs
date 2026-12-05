@@ -291,6 +291,15 @@ namespace Assets.Scripts.Balance
         /// does not teach it spends greedily). Null walks to the first summon node on each grid.
         /// </summary>
         public string SummonKey;
+
+        /// <summary>
+        /// Measure only <see cref="FloorFrontier.AskedInvestment"/> and <see cref="FloorFrontier.Unclearable"/>:
+        /// no "stops being a threat" pass, and no mix simulated once it costs as much as the cheapest clear
+        /// already found. Both readings stay exact, but <see cref="FloorFrontier.Frontier"/> then holds only
+        /// the points found on the way down to the ask. The summon sweeps use it: a summon is read for its
+        /// ask beside the plain one, and they are 24 of a finale's 25 sweeps (2026-12-05, 4x faster).
+        /// </summary>
+        public bool AskOnly;
     }
 
     /// <summary>One summon's frontier sweep: the floor re-measured with its learners beelining to it.</summary>
@@ -389,9 +398,12 @@ namespace Assets.Scripts.Balance
             var incoming = IncomingDamageMix.FromRooms(settings.Rooms);
 
             frontier.Frontier = MinimalMixes(settings, widths, xpSteps, goldSteps, cache, incoming,
-                point => point.WipeRate <= settings.ClearWipeRate);
-            frontier.SafeFrontier = MinimalMixes(settings, widths, xpSteps, goldSteps, cache, incoming,
-                point => point.WipeRate < settings.SafeWipeRate);
+                point => point.WipeRate <= settings.ClearWipeRate, settings.AskOnly);
+            if (!settings.AskOnly)
+            {
+                frontier.SafeFrontier = MinimalMixes(settings, widths, xpSteps, goldSteps, cache, incoming,
+                    point => point.WipeRate < settings.SafeWipeRate, false);
+            }
 
             foreach (var point in cache.Values)
             {
@@ -440,9 +452,14 @@ namespace Assets.Scripts.Balance
             List<int> goldSteps,
             Dictionary<string, InvestmentPoint> cache,
             IncomingDamageMix incoming,
-            System.Func<InvestmentPoint, bool> accept)
+            System.Func<InvestmentPoint, bool> accept,
+            bool cheapestOnly)
         {
             var minimal = new List<InvestmentPoint>();
+
+            // With cheapestOnly: the cheapest accepted mix so far. A mix costing as much or more cannot
+            // lower the ask, so it is never simulated.
+            int cheapest = int.MaxValue;
 
             foreach (int width in widths)
             {
@@ -472,10 +489,32 @@ namespace Assets.Scripts.Balance
                             break;
                         }
 
-                        var point = MeasureMix(settings, width, xp, gold, cache, incoming);
+                        if (cheapestOnly && cheapest != int.MaxValue)
+                        {
+                            // Gold actually spent is never more than offered, so the gearless cost is a
+                            // floor under this mix and every dearer XP step after it.
+                            int floorCost = CostOf(width, xp, 0, settings.HeroXpEquivalent, settings.BaseWidth,
+                                settings.InvestmentPointsPerGold);
+                            if (floorCost >= cheapest)
+                            {
+                                break;
+                            }
+                        }
+
+                        var point = MeasureMix(settings, width, xp, gold, cache, incoming,
+                            cheapestOnly ? cheapest : int.MaxValue);
+                        if (point == null)
+                        {
+                            // Priced at or above the cheapest clear once its gear was bought: not simulated.
+                            continue;
+                        }
                         if (accept(point))
                         {
                             minimal.Add(point);
+                            if (point.Cost < cheapest)
+                            {
+                                cheapest = point.Cost;
+                            }
                             break;
                         }
                     }
@@ -487,7 +526,7 @@ namespace Assets.Scripts.Balance
 
         private static InvestmentPoint MeasureMix(
             FrontierSweepSettings settings, int width, int xp, int gold,
-            Dictionary<string, InvestmentPoint> cache, IncomingDamageMix incoming)
+            Dictionary<string, InvestmentPoint> cache, IncomingDamageMix incoming, int costCap = int.MaxValue)
         {
             string key = width + "/" + xp + "/" + gold
                 + (settings.SummonBuild ? "/summon:" + (settings.SummonKey ?? "") : "");
@@ -536,6 +575,12 @@ namespace Assets.Scripts.Balance
                     point.Cost = CostOf(width, xp, spend.GoldSpent, settings.HeroXpEquivalent,
                         settings.BaseWidth, settings.InvestmentPointsPerGold);
                     gearLookup = spend.Lookup;
+                }
+
+                if (point.Cost >= costCap)
+                {
+                    // Not cached: another pass may be asked without a cap.
+                    return null;
                 }
 
                 var party = settings.SummonBuild

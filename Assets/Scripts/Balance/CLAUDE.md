@@ -485,7 +485,7 @@ being a threat.
   is *conditional*: a Fire ward is a purchase on Emberfall and a waste on the Mire. Pass no mix and
   resistance prices at nothing, which is the honest answer when the opponent is unknown.
 - **`BalanceAnalyzer.MeasureFrontiers(input)`** is the public entry point for a tuning pass — curves
-  closed-form, finales simulated, no findings. **~2,575 s on 2026-11-13** (was ~630 s on 2026-11-01; slower since summons stay and play their moves, `BALANCING.md` §5be) for the whole campaign (12 finales, with
+  closed-form, finales simulated, no findings. **~2,575 s on 2026-11-13** (was ~630 s on 2026-11-01; the cost is the 24 summon sweeps per finale, not the summons' moves, which add 10-30% a floor; summon sweeps run `AskOnly` since 2026-12-05, about a third faster, history §5bi) for the whole campaign (12 finales, with
   the summon sweeps), so run it on its own, never in one command with the test suite.
 
 `EvaluateFrontiers` turns the result into findings against `TierInvestmentBudgets` (indexed by

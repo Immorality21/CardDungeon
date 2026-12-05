@@ -280,6 +280,39 @@ namespace Tests.EditMode
         }
 
         /// <summary>
+        /// The summon sweeps' mode: the same ask and the same "can anything clear it", from fewer
+        /// battles, because a mix that costs as much as a clear already found is never fought.
+        /// </summary>
+        [Test]
+        public void Measure_AskOnly_GivesTheSameAsk_FromFewerBattles()
+        {
+            var widths = new List<int> { 1, 2, 3, 4 };
+            var xpSteps = new List<int> { 0, 100, 200 };
+
+            var full = InvestmentFrontier.Measure(Sweep(widths, xpSteps, enemyStrength: 13, enemyHealth: 44, roomCount: 3));
+            var askOnlySettings = Sweep(widths, xpSteps, enemyStrength: 13, enemyHealth: 44, roomCount: 3);
+            askOnlySettings.AskOnly = true;
+            var askOnly = InvestmentFrontier.Measure(askOnlySettings);
+
+            Assert.Greater(full.AskedInvestment, 0, "The floor must ask something for the comparison to mean anything.");
+            Assert.IsFalse(full.Unclearable);
+            Assert.AreEqual(full.Unclearable, askOnly.Unclearable);
+            Assert.AreEqual(full.AskedInvestment, askOnly.AskedInvestment);
+            Assert.Less(askOnly.Measured.Count, full.Measured.Count);
+            CollectionAssert.IsEmpty(askOnly.SafeFrontier, "Ask-only skips the stops-being-a-threat pass.");
+        }
+
+        [Test]
+        public void Measure_AskOnly_StillReportsAWall()
+        {
+            var settings = Sweep(new List<int> { 1, 2, 3 }, new List<int> { 0, 200 },
+                enemyStrength: 400, enemyHealth: 4000, roomCount: 4);
+            settings.AskOnly = true;
+
+            Assert.IsTrue(InvestmentFrontier.Measure(settings).Unclearable);
+        }
+
+        /// <summary>
         /// A width the run's roster cannot field is not a free pass. Reporting it as clearing would
         /// hand the player a frontier point they can never buy, because party slots are capped by the
         /// heroes the campaign has actually given them as well as by gold.

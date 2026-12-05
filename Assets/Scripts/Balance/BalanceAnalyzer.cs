@@ -1023,7 +1023,7 @@ namespace Assets.Scripts.Balance
         /// unconfigured hero carries. A player who hand-picks a better loadout does strictly better
         /// than this, which is the right direction for the model to be wrong in.</para>
         /// </summary>
-        private static void AssignMagicLoadout(
+        public static void AssignMagicLoadout(
             PartyBaseline party, SaveAudit save, IList<MagicSO> allMagic)
         {
             if (party == null || party.LoadoutAssigned)
@@ -3576,7 +3576,7 @@ namespace Assets.Scripts.Balance
         /// A floor's rooms in the order the player meets them: each combat room repeated as often as
         /// the level is expected to contain it, then the boss alone in the sealed exit room.
         /// </summary>
-        private static List<IList<SimUnit>> BuildFloorRooms(LevelCurve level)
+        public static List<IList<SimUnit>> BuildFloorRooms(LevelCurve level)
         {
             var rooms = new List<IList<SimUnit>>();
             if (level == null || level.Rooms == null)
@@ -3659,7 +3659,7 @@ namespace Assets.Scripts.Balance
         /// rolled. What <see cref="BuildFloorRooms"/> averages, sampled once per trial, because the
         /// bad draws are what end a run and an average has none (BALANCING.md 5aw).
         /// </summary>
-        private static List<IList<SimUnit>> RollFloorRooms(LevelCurve level)
+        public static List<IList<SimUnit>> RollFloorRooms(LevelCurve level)
         {
             var rooms = new List<IList<SimUnit>>();
             var pool = level.Rooms.FindAll(r => r != null && r.IsCombatRoom && !r.IsBossRoom && r.Occurrences > 0f);
@@ -4109,6 +4109,7 @@ namespace Assets.Scripts.Balance
                 {
                     settings.SummonBuild = true;
                     settings.SummonKey = summonKey;
+                    settings.AskOnly = true;
                     frontier.BySummon.Add(new SummonSweep
                     {
                         SummonKey = summonKey,
@@ -4117,6 +4118,7 @@ namespace Assets.Scripts.Balance
                 }
                 settings.SummonBuild = false;
                 settings.SummonKey = null;
+                settings.AskOnly = false;
 
                 frontier.Label = $"{run.Name} / {level.Reference}";
                 frontier.Asset = run.Run;
