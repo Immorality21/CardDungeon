@@ -109,6 +109,21 @@ namespace Assets.Scripts.Balance
             return copy;
         }
 
+        /// <summary>Revive Potions the belt carries into a run (2026-12-06), and the share of max health
+        /// (whole percent) each stands a hero up with. 0 until the analyzer assumes the potion known.</summary>
+        public int ReviveCount;
+        public int RevivePercent;
+
+        /// <summary>This party carrying <paramref name="count"/> Revive Potions. A shallow copy, like
+        /// <see cref="WithBelt"/>.</summary>
+        public PartyBaseline WithRevives(int count, int percent)
+        {
+            var copy = (PartyBaseline)MemberwiseClone();
+            copy.ReviveCount = Mathf.Max(0, count);
+            copy.RevivePercent = Mathf.Max(0, percent);
+            return copy;
+        }
+
         public List<SimUnit> Units
         {
             get

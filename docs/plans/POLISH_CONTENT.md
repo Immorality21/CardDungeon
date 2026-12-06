@@ -507,8 +507,10 @@ To make the set real:
   (`BALANCING.md`) before picking numbers, and consider trimming the pieces' own stats to pay for it.
 - **Procs** (see above) are the natural 4-piece reward once the hook point exists.
 
-**18b. Consumables.** `CureStatus` shipped with §9; `RestoreToFull` and `Revive` are still missing and
-pair with §3's death safety-net sink.
+**18b. Consumables.** `CureStatus` shipped with §9; **`Revive` shipped 2026-12-06** (the Revive Potion: a
+belt type known from the Merchant's first upgrade, 25% max health, works in a fight on that fight's fallen
+and while walking on anyone down; a revive spell outside combat waits on magic outside combat).
+`RestoreToFull` is still missing and pairs with §3's death safety-net sink.
 
 > **Healing was repaired 2026-09-17** — see `docs/BALANCING.md` §5v. The potion was not weak, it was
 > **never correct to use**: 5 HP flat against an average ordinary hit of 8.9, spent as a *whole

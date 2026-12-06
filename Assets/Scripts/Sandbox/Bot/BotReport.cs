@@ -20,6 +20,8 @@ namespace Assets.Scripts.Sandbox.Bot
         public float HealthAfter;
         public int HeroesDown;
         public int PotionsUsed;
+        /// <summary>Revive Potions poured on a hero who fell in this fight.</summary>
+        public int RevivesUsed;
         public int UltrasUsed;
         /// <summary>Summons called in this fight (once per level, so at most one per hero).</summary>
         public int SummonsUsed;
@@ -60,6 +62,8 @@ namespace Assets.Scripts.Sandbox.Bot
         public string ChargesAtStart = "";
         public string ChargesAtEnd = "";
         public int PotionsBetweenRooms;
+        /// <summary>Revive Potions used while walking, on a hero still down from an earlier room.</summary>
+        public int RevivesBetweenRooms;
         public List<BotFight> Fights = new List<BotFight>();
         public List<BotEvent> Events = new List<BotEvent>();
     }
@@ -93,6 +97,10 @@ namespace Assets.Scripts.Sandbox.Bot
         public int ItemsEquipped;
         public string Built;
         public int GoldLeft;
+
+        /// <summary>The Revive Potion (2026-12-06): "known", "packed" once it is in a belt slot, or what it
+        /// still waits on ("merchant 1/2: gold" / "merchant 1/2: materials" / "no merchant").</summary>
+        public string Revive = "";
 
         /// <summary>The tavern: quests collected this visit, how many paid other than promised, the
         /// board as it was left (key progress/count), and one line per accept or collect.</summary>

@@ -47,6 +47,17 @@ namespace Assets.Scripts.Sandbox.Bot
             bool silenced = combat.BuffTracker != null && combat.BuffTracker.HasStatusEffect(hero, BuffType.Silenced);
             var slots = DungeonManager.Instance.MagicState?.GetSlots(hero.HeroKey) ?? new List<MagicSlot>();
 
+            // A hero down in this fight comes first: the Revive Potion on them, whatever the reserve -
+            // there is one a run, and a fallen hero is what it is for.
+            var fallen = combat.GetFallenHeroes();
+            var revive = fallen.Count > 0 && enemies.Count > 0 ? FindRevive() : null;
+            if (revive != null)
+            {
+                fight.RevivesUsed++;
+                combat.SubmitUseItemAction(revive, fallen[0]);
+                return;
+            }
+
             var wounded = party.Heroes.Where(h => h != null && h.IsAlive)
                 .OrderBy(HealthShare).FirstOrDefault();
             if (wounded != null && HealthShare(wounded) <= HealThreshold)
@@ -243,6 +254,21 @@ namespace Assets.Scripts.Sandbox.Bot
                 default:
                     return new List<ICombatUnit> { target };
             }
+        }
+
+        /// <summary>A Revive Potion in the bags, or null.</summary>
+        public static ItemSO FindRevive()
+        {
+            var inventory = InventoryManager.Instance;
+            foreach (var entry in inventory.GetConsumables())
+            {
+                var item = inventory.GetItemSO(entry.ItemKey);
+                if (item != null && entry.Quantity > 0 && PotionUse.Revives(item))
+                {
+                    return item;
+                }
+            }
+            return null;
         }
 
         public static ItemSO FindPotion()

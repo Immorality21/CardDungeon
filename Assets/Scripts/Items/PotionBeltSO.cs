@@ -103,6 +103,12 @@ namespace Assets.Scripts.Items
         [Tooltip("The recipe is on sale only once this run is cleared. Empty: from the start.")]
         public string RequiredRunKey;
 
+        [Tooltip("Above 0: never sold as a recipe. The Merchant knows this potion once the building reaches " +
+                 "this level (the Revive Potion at 2, owner 2026-12-06), and until then the belt tab lists it " +
+                 "as a hint. 0: known from the start or bought as a recipe, as above.")]
+        [Min(0)]
+        public int UnlockedAtMerchantLevel;
+
         [Tooltip("What the recipe costs.")]
         public BeltPrice Unlock = new BeltPrice();
 
@@ -160,6 +166,26 @@ namespace Assets.Scripts.Items
     {
         /// <summary>The type key meaning "nothing in this slot".</summary>
         public const string Empty = "";
+
+        /// <summary>
+        /// Whether <paramref name="type"/> is known: from the start, its recipe bought, or (a type the
+        /// Merchant teaches) the Merchant at <see cref="BeltPotionType.UnlockedAtMerchantLevel"/> or above.
+        /// </summary>
+        public static bool Known(BeltPotionType type, bool recipeBought, int merchantLevel)
+        {
+            if (type == null)
+            {
+                return false;
+            }
+            return type.StartsUnlocked || recipeBought
+                || (type.UnlockedAtMerchantLevel > 0 && merchantLevel >= type.UnlockedAtMerchantLevel);
+        }
+
+        /// <summary>Whether <paramref name="type"/> comes from upgrading the Merchant rather than a recipe.</summary>
+        public static bool TaughtByMerchant(BeltPotionType type)
+        {
+            return type != null && type.UnlockedAtMerchantLevel > 0;
+        }
 
         /// <summary>The next slot step for a belt of <paramref name="slots"/>, or null at the top.</summary>
         public static BeltSlotTier NextSlot(PotionBeltSO belt, int slots)

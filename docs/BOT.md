@@ -84,6 +84,12 @@ buildings. The odds used are the true chance, which can be better than the playe
   `SummonSignatures` and `SummonMoves`, and the summary prints them.
 - **Potions** by the model's rules: at 45% or under, between rooms as well as in fights, keeping a reserve for
   the floors ahead that it opens only for a hero at 20% or under (`PotionUse`, `BotPlayer.TryDrink`).
+- **The Revive Potion** (2026-12-06): in a fight, on the first hero who fell in it, before anything else
+  (`BotCombat.FindRevive`); between rooms, on anyone still down, before drinking. No reserve. In town it comes
+  first: `BotHub.UnlockRevive` raises the Merchant to the level that teaches it out of the whole purse, ahead of
+  every other building, then `PackRevive` puts it in the first empty belt slot. Fights report `RevivesUsed`,
+  floors `RevivesBetweenRooms`, each town visit `Revive` ("packed", "known, belt full", or what it waits on:
+  "merchant 1/2: materials" / "gold" / "locked", "no merchant"); the summary prints both.
 - **Town** (`BotHub`): places what it can pay for, fields everyone the party cap allows, buys and
   wears gear, spends XP with `SphereGridOps.GreedySpend`, starts the next open run on the list.
 - **It retries** a run it wiped on, like a player, up to `MaxAttemptsPerRun`.
@@ -102,7 +108,7 @@ buildings. The odds used are the true chance, which can be better than the playe
   30 Counting Room clears took about 6 minutes and dropped 9 weapons from 90 rolls at 10%.
 
 **Not played yet:** the heroes' own non-damaging abilities (buffs, debuffs, shields), combo upgrades,
-the potion belt, swapping abilities by hand, revisits (it retries a run it wiped on, but never replays one it cleared). Expect it to play a little worse than a
+the rest of the potion belt (only the Revive Potion is bought and packed), swapping abilities by hand, revisits (it retries a run it wiped on, but never replays one it cleared). Expect it to play a little worse than a
 player in those respects, and to have no judgement: it never saves an Ultra or charges for a boss.
 
 ## How it is wired

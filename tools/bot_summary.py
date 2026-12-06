@@ -71,6 +71,13 @@ for profile, before, bought, blocked in paths:
 
 drunk = sum(floor.get("PotionsBetweenRooms", 0) for game in report["Games"] for run in game["Runs"] for floor in run["Floors"])
 print(f"\npotions drunk between rooms: {drunk}")
+revived_in_fight = sum(f.get("RevivesUsed", 0) for f in fights)
+revived_walking = sum(floor.get("RevivesBetweenRooms", 0) for game in report["Games"] for run in game["Runs"] for floor in run["Floors"])
+print(f"revive potions: {revived_in_fight} in fights, {revived_walking} between rooms")
+for game in report["Games"]:
+    first = next((h for h in game["Hub"] if h.get("Revive") in ("known", "packed")), None)
+    last = game["Hub"][-1].get("Revive", "") if game["Hub"] else ""
+    print(f"  {game['Profile']}: revive " + (f"known before {first.get('Before', '')}" if first else f"not unlocked ({last or 'no merchant'})"))
 
 print(f"\n{'event habit: taken / seen':34}{'taken':>7}{'declined':>9}{'avg odds taken':>16}")
 events = defaultdict(list)

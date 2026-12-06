@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Assets.Scripts.Hub;
 using Assets.Scripts.Progression;
 using Assets.Scripts.Resources;
 
@@ -32,7 +33,19 @@ namespace Assets.Scripts.Items
 
         public static bool Unlocked(BeltPotionType type)
         {
-            return type != null && (type.StartsUnlocked || Meta.IsPotionTypeUnlocked(type.Key));
+            if (type == null)
+            {
+                return false;
+            }
+            // The Merchant's level is read only for a type it teaches: a hub lookup per call otherwise.
+            int merchantLevel = PotionBeltOps.TaughtByMerchant(type) ? HubState.LevelOf(HubService.Merchant) : 0;
+            return PotionBeltOps.Known(type, Meta.IsPotionTypeUnlocked(type.Key), merchantLevel);
+        }
+
+        /// <summary>A type the Merchant teaches by upgrading, not yet taught: listed as a hint, never sold.</summary>
+        public static bool AwaitsMerchant(BeltPotionType type)
+        {
+            return PotionBeltOps.TaughtByMerchant(type) && !Unlocked(type);
         }
 
         public static void Unlock(BeltPotionType type)
@@ -43,7 +56,7 @@ namespace Assets.Scripts.Items
         /// <summary>Whether the recipe is on sale: not known yet, and its run (if any) cleared.</summary>
         public static bool OnSale(BeltPotionType type)
         {
-            return type != null && !Unlocked(type)
+            return type != null && !PotionBeltOps.TaughtByMerchant(type) && !Unlocked(type)
                 && (string.IsNullOrEmpty(type.RequiredRunKey) || Meta.HasCompletedRun(type.RequiredRunKey));
         }
 

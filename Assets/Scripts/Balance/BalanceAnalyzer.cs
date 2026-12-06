@@ -327,8 +327,13 @@ namespace Assets.Scripts.Balance
                 return party;
             }
             var obtainable = new HashSet<string>();
+            var clearedKeys = new HashSet<string>();
             foreach (var run in cleared)
             {
+                if (run.Run != null)
+                {
+                    clearedKeys.Add(CampaignOps.RunKeyOf(run.Run));
+                }
                 foreach (var yield in MaterialYieldModel.ForRun(run))
                 {
                     if (yield.Material != null && yield.Total > 0f)
@@ -337,12 +342,65 @@ namespace Assets.Scripts.Balance
                     }
                 }
             }
-            PotionBeltOps.AssumedSteps(healing, item => obtainable.Contains(item.Key), out int capacity, out int potency);
+            AddQuestRewards(obtainable, clearedKeys);
+            Func<ItemSO, bool> canHave = item => item != null && obtainable.Contains(item.Key);
+
+            PotionBeltOps.AssumedSteps(healing, item => canHave(item), out int capacity, out int potency);
             int count = Mathf.Max(party.PotionCount, capacity);
             float bonus = PotionBeltOps.HealBonus(healing, potency);
-            return count == party.PotionCount && Mathf.Approximately(bonus, party.PotionHealBonus)
+            var result = count == party.PotionCount && Mathf.Approximately(bonus, party.PotionHealBonus)
                 ? party
                 : party.WithBelt(count, bonus);
+            return AssumedRevives(result, belt, canHave);
+        }
+
+        /// <summary>
+        /// The Revive Potion (2026-12-06), once the Merchant's level that teaches it can be paid in materials
+        /// the campaign has handed over by now (gold ignored, like the rest of the belt). It takes the belt's
+        /// second slot - Healing holds the first - and its capacity ladder is bought like Healing's.
+        /// </summary>
+        private static PartyBaseline AssumedRevives(PartyBaseline party, PotionBeltSO belt, Func<ItemSO, bool> canHave)
+        {
+            var hub = UnityEngine.Resources.Load<Hub.HubSO>(Hub.HubSO.ResourcePath);
+            var merchant = hub != null ? hub.Find(Hub.HubService.Merchant) : null;
+            foreach (var type in belt.Types)
+            {
+                if (type == null || type.Potion == null || type.Potion.ConsumableEffect != ConsumableEffectType.Revive
+                    || !PotionBeltOps.TaughtByMerchant(type)
+                    || !Hub.BuildingOps.MaterialsReachable(merchant, type.UnlockedAtMerchantLevel, canHave))
+                {
+                    continue;
+                }
+                PotionBeltOps.AssumedSteps(type, item => canHave(item), out int capacity, out _);
+                return party.WithRevives(capacity, PotionUse.RevivePercent(type.Potion));
+            }
+            return party;
+        }
+
+        /// <summary>What the tavern's quests pay once the runs that open them are cleared: a quest-only
+        /// material (the Merchant's rungs ask for them) is obtainable from then on.</summary>
+        private static void AddQuestRewards(HashSet<string> obtainable, HashSet<string> clearedKeys)
+        {
+            var catalog = Hub.Quests.QuestCatalogSO.Load();
+            if (catalog == null)
+            {
+                return;
+            }
+            foreach (var quest in catalog.Quests)
+            {
+                if (quest == null || (quest.RequiredRunKeys != null && !quest.RequiredRunKeys.TrueForAll(clearedKeys.Contains)))
+                {
+                    continue;
+                }
+                if (quest.RewardItem != null)
+                {
+                    obtainable.Add(quest.RewardItem.Key);
+                }
+                if (quest.RewardMaterial != null)
+                {
+                    obtainable.Add(quest.RewardMaterial.Key);
+                }
+            }
         }
 
         /// <summary><paramref name="roster"/> at its average XP, wearing what <paramref name="gold"/> buys.</summary>
@@ -3238,6 +3296,7 @@ namespace Assets.Scripts.Balance
         {
             public float HealthShare;
             public float PotionsDrunk;
+            public float RevivesUsed;
 
             public static RunEntry Start => new RunEntry { HealthShare = 1f };
 
@@ -3252,7 +3311,8 @@ namespace Assets.Scripts.Balance
                     : new RunEntry
                     {
                         HealthShare = Mathf.Max(0.1f, outcome.AverageEndHealthFraction),
-                        PotionsDrunk = PotionsDrunk + outcome.AveragePotionsUsed
+                        PotionsDrunk = PotionsDrunk + outcome.AveragePotionsUsed,
+                        RevivesUsed = RevivesUsed + outcome.AverageRevivesUsed
                     };
             }
         }
@@ -3521,6 +3581,8 @@ namespace Assets.Scripts.Balance
                 PotionCount = PotionsLeft(level.Party.PotionCount, entry),
                 PotionReserve = PotionReserveFor(level.Party.PotionCount, entry, run, level),
                 PotionHealAmount = level.Party.PotionHealAmount,
+                ReviveCount = RevivesLeft(level.Party.ReviveCount, entry),
+                RevivePercent = level.Party.RevivePercent,
                 RestRooms = level.RestRooms,
                 RestHealFraction = RoomKindRewards.RestHealFraction,
 
@@ -3565,6 +3627,12 @@ namespace Assets.Scripts.Balance
         private static int PotionsLeft(int belt, RunEntry entry)
         {
             return Mathf.Max(0, belt - Mathf.RoundToInt(entry.PotionsDrunk));
+        }
+
+        /// <summary>Revive Potions are stocked once a run too: what the floors before used is gone.</summary>
+        private static int RevivesLeft(int carried, RunEntry entry)
+        {
+            return Mathf.Max(0, carried - Mathf.RoundToInt(entry.RevivesUsed));
         }
 
         private static int PotionReserveFor(int belt, RunEntry entry, RunCurve run, LevelCurve level)
@@ -4083,6 +4151,8 @@ namespace Assets.Scripts.Balance
                         MaxTurns = rules.MaxSimTurns,
                         Policy = SimPolicy.Adaptive,
                         Combos = input.Combos,
+                        ReviveCount = RevivesLeft(level.Party.ReviveCount, entry),
+                        RevivePercent = level.Party.RevivePercent,
                         RestRooms = level.RestRooms,
                         RestHealFraction = RoomKindRewards.RestHealFraction,
 

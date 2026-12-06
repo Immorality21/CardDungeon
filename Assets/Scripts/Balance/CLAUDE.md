@@ -7,6 +7,14 @@ This file is the **model**: what each metric means and how it is computed. For *
 lever to reach for, how to measure an experiment without dirtying assets, and what previous tuning
 passes learned — see **`docs/BALANCING.md`**, and add to it after a pass.
 
+> **Never start a full simulated analysis without the owner asking for it** *(owner, 2026-12-06)*.
+> `BalanceAnalyzer.Analyze` on `Collect(rules, runSimulation: true, ...)` runs every floor sim and frontier
+> sweep in the campaign. Through the Unity MCP it froze the editor for **over 30 minutes**: the MCP gave up,
+> the owner's own Unity work was blocked, and it can't be stopped from outside. To check whether a change
+> moves balance, use the EditMode suite (the regression runs with simulation off), one floor through
+> `EncounterSimulator.RunFloor`, or a cloned rules asset with low `SimulationTrials`/`FrontierTrials`. Then
+> *offer* the full run, with that time warning, and wait for a clear yes.
+
 ## The one structural rule
 
 **The window is a view. All arithmetic lives in the runtime assembly.**
@@ -394,8 +402,16 @@ that kills parties is not one room.
 
 **`RunFloor`/`RunAllPoliciesOnFloor` fight a floor**: rooms in player order, boss last, off **one**
 pool of health, potions and charges, with refuges spread through the order. Three things only it can
-see — attrition compounding room to room, the fact that **nothing revives** mid-floor (so a hero lost
+see — attrition compounding room to room, the fact that **revives are scarce** mid-floor (so once they are spent a hero lost
 early compounds for every room after), and a potion belt that is spent rather than refilled per fight.
+**The Revive Potion is counted** *(2026-12-06)*: `SimSettings.ReviveCount` / `RevivePercent`, carried on
+`PartyBaseline` (`WithRevives`, kept through `RunCurveModel`'s per-floor rebuild). The Adaptive policy pours one on
+the first of the fallen in a fight (after a Revive spell, before healing) and on anyone still down between rooms;
+no reserve. `BalanceAnalyzer.AssumedRevives` assumes it known once the Merchant level that teaches it
+(`BeltPotionType.UnlockedAtMerchantLevel`) can be paid in materials the cleared runs hand over, **quest rewards
+included** (`AddQuestRewards`: a quest's reward is obtainable once its required runs are cleared), gold ignored, like
+the rest of the belt (`BuildingOps.MaterialsReachable`). It is stocked once a run: `RunEntry.RevivesUsed` carries
+what earlier floors used, as `PotionsDrunk` does, and the frontier sweep gets the same count.
 `StartsWithFullCharges` is true only for floor 0, matching charges being a run resource. A later floor
 drains every ability charge rather than carrying what is left, which errs hard, and a refuge refills them.
 **Summons are held for the finale** (`FloorSimSettings.SummonsAvailable`, 2026-12-05): a summon is once per

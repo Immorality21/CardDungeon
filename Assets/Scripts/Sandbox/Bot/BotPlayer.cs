@@ -486,9 +486,20 @@ namespace Assets.Scripts.Sandbox.Bot
             return _potionReserve;
         }
 
-        /// <summary>One potion for the most wounded, while it costs no turn: the model's rule between rooms.</summary>
+        /// <summary>One potion for the most wounded, while it costs no turn: the model's rule between rooms.
+        /// A hero still down from an earlier room gets the Revive Potion first.</summary>
         private bool TryDrink()
         {
+            var down = Party().Heroes.FirstOrDefault(h => h != null && h.Stats != null && !h.IsAlive);
+            var revive = down != null ? BotCombat.FindRevive() : null;
+            if (revive != null)
+            {
+                _ui.DrinkPotion(revive, down);
+                _floor.RevivesBetweenRooms++;
+                Touch();
+                return true;
+            }
+
             var wounded = Party().Heroes.Where(h => h != null && h.IsAlive)
                 .OrderBy(BotCombat.HealthShare).FirstOrDefault();
             var potion = BotCombat.FindPotion();

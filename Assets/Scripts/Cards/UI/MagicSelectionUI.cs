@@ -783,9 +783,16 @@ namespace Assets.Scripts.Cards.UI
                 string name = valid ? so.DisplayName : Loc.Get("abilities.menu.item-none");
                 string meta = valid ? Loc.Format("abilities.menu.item-quantity", ("count", stack.Quantity)) : string.Empty;
                 Sprite icon = valid ? so.Icon : null;
+                // A Revive Potion with nobody fallen in this fight has no one to pour it on.
+                bool usable = valid;
+                if (valid && PotionUse.Revives(so) && CombatManager.Instance.GetFallenHeroes().Count == 0)
+                {
+                    usable = false;
+                    meta = Loc.Format("abilities.menu.meta-nobody-fallen", ("meta", meta));
+                }
 
                 var captured = so;
-                _listScroll.Add(CreateRow(icon, name, meta, valid, () => OnItemSelected(captured),
+                _listScroll.Add(CreateRow(icon, name, meta, usable, () => OnItemSelected(captured),
                     valid ? DescribeItem(so) : null));
             }
 
@@ -804,6 +811,24 @@ namespace Assets.Scripts.Cards.UI
             }
 
             _selectedItem = item;
+
+            // A Revive Potion is poured on the fallen of this fight, never a standing hero.
+            if (PotionUse.Revives(item))
+            {
+                var fallen = CombatManager.Instance.GetFallenHeroes();
+                if (fallen.Count == 0)
+                {
+                    return;
+                }
+                if (fallen.Count == 1)
+                {
+                    SubmitUseItem(fallen[0]);
+                    return;
+                }
+                _mode = SelectionMode.ItemTarget;
+                PopulateTargetRows(fallen, Loc.Get("abilities.menu.prompt-revive"));
+                return;
+            }
 
             // Consumables currently restore/aid allies — target a hero. Single ally auto-targets.
             var allies = CombatManager.Instance.GetAliveHeroes(GameManager.Instance.Party);

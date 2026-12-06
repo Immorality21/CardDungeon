@@ -46,6 +46,28 @@ namespace Tests.EditMode
         }
 
         [Test]
+        public void Known_AMerchantTaughtPotion_ComesWithTheMerchantsLevel()
+        {
+            var revive = new BeltPotionType { Key = "Revive", Potion = Potion("RevivePotion"), UnlockedAtMerchantLevel = 2 };
+
+            Assert.IsTrue(PotionBeltOps.TaughtByMerchant(revive));
+            Assert.IsFalse(PotionBeltOps.Known(revive, false, 1), "Not before the first upgrade.");
+            Assert.IsTrue(PotionBeltOps.Known(revive, false, 2), "The first upgrade teaches it.");
+            Assert.IsTrue(PotionBeltOps.Known(revive, false, 3));
+        }
+
+        [Test]
+        public void Known_ARecipePotion_IgnoresTheMerchantsLevel()
+        {
+            var antidote = new BeltPotionType { Key = "Antidote", Potion = Potion("AntidoteSalve") };
+
+            Assert.IsFalse(PotionBeltOps.TaughtByMerchant(antidote));
+            Assert.IsFalse(PotionBeltOps.Known(antidote, false, 3));
+            Assert.IsTrue(PotionBeltOps.Known(antidote, true, 0));
+            Assert.IsFalse(PotionBeltOps.Known(null, true, 3));
+        }
+
+        [Test]
         public void MaxSlots_IsTheLargestStep()
         {
             Assert.AreEqual(4, Belt().MaxSlots);

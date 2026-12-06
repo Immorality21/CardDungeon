@@ -61,6 +61,22 @@ namespace Assets.Scripts.Cards.Effects
             return Mathf.Clamp(Mathf.FloorToInt(max * Mathf.Max(0, percent) / 100f), 1, Mathf.Max(1, max));
         }
 
+        /// <summary>
+        /// A fallen hero stands back up at <paramref name="health"/>: clean (no buffs, debuffs, ticks or
+        /// barrier from before they fell), the bar set through <see cref="HealthOps"/>, and
+        /// <see cref="UnitRevived"/> raised so the fight's owner puts them back on the clock. Shared by the
+        /// Revive effect and the Revive Potion. Outside a fight both trackers are null and only the bar moves.
+        /// </summary>
+        public static void StandUp(ICombatUnit target, int health, ICombatUnit by, CombatBuffTracker buffTracker, CombatEvents events)
+        {
+            buffTracker?.ClearUnit(target);
+            events?.Barriers.Clear(target);
+            events?.Protections.Clear(target);
+            events?.Thorns.Clear(target);
+            HealthOps.Set(target, health, new HealthSource(by, HealthCause.Revive), events);
+            events?.Publish(new UnitRevived { Unit = target, By = by });
+        }
+
         private void Revive(SpellEffect effect, ICombatUnit caster, List<ICombatUnit> targets, CombatBuffTracker buffTracker,
             EffectResult result)
         {
@@ -77,14 +93,8 @@ namespace Assets.Scripts.Cards.Effects
                 {
                     continue;
                 }
-                // They stand up clean: no buffs, debuffs, ticks or barrier from before they fell.
-                buffTracker?.ClearUnit(target);
-                events?.Barriers.Clear(target);
-                events?.Protections.Clear(target);
-                events?.Thorns.Clear(target);
                 int health = HealthFor(target, effect.Power);
-                HealthOps.Set(target, health, new HealthSource(caster, HealthCause.Revive), events);
-                events?.Publish(new UnitRevived { Unit = target, By = caster });
+                StandUp(target, health, caster, buffTracker, events);
                 result.Entries.Add(new EffectEntry
                 {
                     Target = target,

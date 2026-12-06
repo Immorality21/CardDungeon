@@ -63,6 +63,33 @@ namespace Tests.EditMode
         // --- the town's badge (hammer / padlock / none) ------------------------------
 
         [Test]
+        public void MaterialsReachable_NeedsThePlacementAndEveryRungBelowTheLevel()
+        {
+            var lot = Lot("merchant", maxLevel: 3);
+            var wood = ScriptableObject.CreateInstance<ItemSO>();
+            wood.Key = "wood";
+            wood.Category = ItemCategory.Material;
+            var seal = ScriptableObject.CreateInstance<ItemSO>();
+            seal.Key = "seal";
+            seal.Category = ItemCategory.Material;
+            var crown = ScriptableObject.CreateInstance<ItemSO>();
+            crown.Key = "crown";
+            crown.Category = ItemCategory.Material;
+            lot.PlacementCost = new List<MaterialCost> { new MaterialCost { Material = wood, Amount = 10 } };
+            lot.UpgradeMaterials = new List<BuildingUpgradeCost>
+            {
+                new BuildingUpgradeCost { Materials = new List<MaterialCost> { new MaterialCost { Material = seal, Amount = 1 } } },
+                new BuildingUpgradeCost { Materials = new List<MaterialCost> { new MaterialCost { Material = crown, Amount = 1 } } }
+            };
+
+            Assert.IsFalse(BuildingOps.MaterialsReachable(lot, 2, m => m == wood), "Level 2 needs the first rung's seal.");
+            Assert.IsTrue(BuildingOps.MaterialsReachable(lot, 2, m => m == wood || m == seal), "The crown is the next rung's.");
+            Assert.IsFalse(BuildingOps.MaterialsReachable(lot, 2, m => m == seal), "Not without placing it.");
+            Assert.IsFalse(BuildingOps.MaterialsReachable(lot, 4, m => true), "Above the top level.");
+            Assert.IsFalse(BuildingOps.MaterialsReachable(null, 2, m => true));
+        }
+
+        [Test]
         public void BadgeFor_AnOfferedLotYouCanPayFor_ShowsTheLitHammer()
         {
             Assert.AreEqual(Assets.Scripts.Hub.UI.LotBadge.Ready,

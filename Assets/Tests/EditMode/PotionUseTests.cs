@@ -61,6 +61,27 @@ namespace Tests.EditMode
         }
 
         [Test]
+        public void Helps_ARevivePotion_OnlyTheFallen()
+        {
+            _item.ConsumableEffect = ConsumableEffectType.Revive;
+
+            Assert.IsTrue(PotionUse.Helps(_item, false, 0, 10, false));
+            Assert.IsFalse(PotionUse.Helps(_item, true, 1, 10, true), "A standing hero has nothing to stand up from.");
+            Assert.IsTrue(PotionUse.WorksOutsideCombat(_item), "It works while the party walks.");
+            Assert.IsFalse(PotionUse.Heals(_item));
+        }
+
+        [Test]
+        public void RevivePercent_IsThePotionsShareOfMaxHealth()
+        {
+            _item.ConsumableEffect = ConsumableEffectType.Revive;
+            _item.ConsumablePercent = 0.25f;
+
+            Assert.AreEqual(25, PotionUse.RevivePercent(_item));
+            Assert.AreEqual(0, PotionUse.RevivePercent(null));
+        }
+
+        [Test]
         public void ReserveFor_KeepsAShareForEachFloorAhead()
         {
             Assert.AreEqual(4, PotionUse.ReserveFor(5, 5), "One of five potions for this floor.");

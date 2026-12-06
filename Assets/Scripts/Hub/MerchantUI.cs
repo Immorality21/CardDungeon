@@ -78,6 +78,8 @@ namespace Assets.Scripts.Hub
             Recipe,
             Capacity,
             Potency,
+            // A potion the Merchant learns by being upgraded: shown as a hint, nothing to buy.
+            Locked,
         }
 
         private readonly VisualElement _root;
@@ -410,7 +412,8 @@ namespace Assets.Scripts.Hub
             // Buying: the price, red when it is out of reach. Selling: what it fetches. A belt step
             // is red when its materials are short too; a ladder bought to the top says so.
             bool beltMaxed = _tab == Tab.Belt && entry.Upgrade == null;
-            var price = MakeLabel(beltMaxed ? Loc.Get("hub.merchant.price-max") : Loc.Format("hub.merchant.price", ("price", entry.Price)), "cd-inv-row__meta", "cd-shop-price");
+            bool locked = _tab == Tab.Belt && entry.Offer == BeltOffer.Locked;
+            var price = MakeLabel(locked ? string.Empty : beltMaxed ? Loc.Get("hub.merchant.price-max") : Loc.Format("hub.merchant.price", ("price", entry.Price)), "cd-inv-row__meta", "cd-shop-price");
             bool short_ = _tab == Tab.Belt ? !beltMaxed && !CanPay(entry.Upgrade) : _tab != Tab.Sell && Gold < entry.Price;
             price.EnableInClassList("cd-shop-price--short", short_);
             row.Add(price);
@@ -431,6 +434,8 @@ namespace Assets.Scripts.Hub
                         return Loc.Get("hub.merchant.belt.another-slot");
                     case BeltOffer.Recipe:
                         return Loc.Format("hub.merchant.belt.learn", ("potion", entry.Type.Potion.DisplayName));
+                    case BeltOffer.Locked:
+                        return entry.Type.Potion.DisplayName;
                     case BeltOffer.Capacity:
                         return Loc.Format("hub.merchant.belt.carry-more", ("potion", entry.Type.DisplayName));
                     default:
@@ -593,6 +598,10 @@ namespace Assets.Scripts.Hub
                 {
                     AddBelt(BeltOffer.Recipe, type, type.Unlock, type.Potion);
                 }
+                else if (PotionBeltState.AwaitsMerchant(type))
+                {
+                    AddBelt(BeltOffer.Locked, type, null, type.Potion);
+                }
             }
         }
 
@@ -630,6 +639,8 @@ namespace Assets.Scripts.Hub
                         : Loc.Format("hub.merchant.belt.slots-max", ("now", slots));
                 case BeltOffer.Recipe:
                     return Loc.Get("hub.merchant.belt.new-potion");
+                case BeltOffer.Locked:
+                    return Loc.Format("hub.merchant.belt.locked-hint", ("level", type.UnlockedAtMerchantLevel));
                 case BeltOffer.Capacity:
                     int cap = PotionBeltState.Capacity(type);
                     return entry.Upgrade is BeltCapacityTier size
@@ -659,6 +670,12 @@ namespace Assets.Scripts.Hub
             SetText(_detailSub, BeltChange(entry));
 
             var step = entry.Upgrade;
+            if (entry.Offer == BeltOffer.Locked)
+            {
+                SetAction(Loc.Get("hub.merchant.belt.locked-action"), false, string.Empty);
+                _detailBody?.Add(MakeLabel(ItemPresenter.ConsumableEffectLine(entry.Type.Potion), "cd-inv-detail__desc"));
+                return;
+            }
             if (step == null)
             {
                 SetAction(Loc.Get("hub.merchant.fully-upgraded"), false, string.Empty);
@@ -796,6 +813,10 @@ namespace Assets.Scripts.Hub
 
         private void OnBuyPotionBelt(Entry entry)
         {
+            if (entry.Offer == BeltOffer.Locked)
+            {
+                return;
+            }
             var step = entry.Upgrade;
             // Checked whole first, so the gold is never taken for a step the bags cannot finish paying.
             if (!CanPay(step))

@@ -230,8 +230,22 @@ namespace Assets.Scripts.Rooms
                 yield break;
             }
 
+            if (PotionUse.Revives(item))
+            {
+                // Aimed at the fallen. Someone else may have stood them up since the pick: then the
+                // first hero still down, and with nobody down the potion is kept and the turn is lost.
+                var fallen = GetFallenHeroes();
+                if (target == null || !fallen.Contains(target))
+                {
+                    target = fallen.Count > 0 ? fallen[0] : null;
+                }
+                if (target == null)
+                {
+                    yield break;
+                }
+            }
             // Default a missing/fallen target to the user themselves.
-            if (target == null || !target.IsAlive)
+            else if (target == null || !target.IsAlive)
             {
                 target = heroUnit;
             }
@@ -254,6 +268,9 @@ namespace Assets.Scripts.Rooms
                 case ConsumableEffectType.HealAndCharge:
                     DrinkHeal(heroUnit, item, target);
                     DrinkCharges(item, target);
+                    break;
+                case ConsumableEffectType.Revive:
+                    DrinkRevive(heroUnit, item, target);
                     break;
                 case ConsumableEffectType.CureStatus:
                     var cured = BuffTracker.CureStatusEffects(target);
@@ -281,6 +298,17 @@ namespace Assets.Scripts.Rooms
             CombatAudio.Play(CombatSound.ItemUse);
             CombatAudio.Play(CombatSound.Heal);
             ShowDamageText(target.Transform.position, healed, Color.green);
+        }
+
+        /// <summary>A Revive Potion poured on a hero who fell in this fight: up clean, back on the clock
+        /// (<see cref="HandleRevived"/> answers the <see cref="UnitRevived"/> it raises).</summary>
+        private void DrinkRevive(ICombatUnit user, ItemSO item, ICombatUnit target)
+        {
+            int health = PotionUse.ReviveHealth(item, target);
+            Assets.Scripts.Cards.Effects.ReviveEffectExecutor.StandUp(target, health, user, BuffTracker, Events);
+            CombatAudio.Play(CombatSound.ItemUse);
+            CombatAudio.Play(CombatSound.Heal);
+            ShowFloatingLabel(target.Transform.position, Loc.Get("combat.float.revived"), new Color(1f, 0.92f, 0.55f));
         }
 
         /// <summary>

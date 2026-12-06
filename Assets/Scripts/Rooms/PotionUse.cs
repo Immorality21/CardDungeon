@@ -1,4 +1,5 @@
 using Assets.Scripts.Cards;
+using Assets.Scripts.Cards.Effects;
 using Assets.Scripts.Combat;
 using Assets.Scripts.Items;
 using Assets.Scripts.UnitStats;
@@ -47,6 +48,25 @@ namespace Assets.Scripts.Rooms
                 || item.ConsumableEffect == ConsumableEffectType.HealAndCharge;
         }
 
+        /// <summary>The Revive Potion: aimed at the fallen, never at a standing hero.</summary>
+        public static bool Revives(ItemSO item)
+        {
+            return item != null && item.ConsumableEffect == ConsumableEffectType.Revive;
+        }
+
+        /// <summary>The bar a revived hero stands up with: the potion's share of their max, at least 1
+        /// (the same rule as the Revive ability, <see cref="ReviveEffectExecutor.HealthFor"/>).</summary>
+        public static int ReviveHealth(ItemSO item, ICombatUnit target)
+        {
+            return ReviveEffectExecutor.HealthFor(target, RevivePercent(item));
+        }
+
+        /// <summary>The potion's revive strength in whole percent of max health.</summary>
+        public static int RevivePercent(ItemSO item)
+        {
+            return item != null ? Mathf.RoundToInt(item.ConsumablePercent * 100f) : 0;
+        }
+
         /// <summary>The heal scales off the target's bar: a potion is worth what it is worth to whoever drinks it.</summary>
         public static int HealAmount(ItemSO item, ICombatUnit target)
         {
@@ -59,10 +79,14 @@ namespace Assets.Scripts.Rooms
             return Mathf.Max(1, item.ConsumableCharges + PotionBeltState.ChargeBonusFor(item));
         }
 
-        /// <summary>Whether drinking does anything: a fallen hero drinks nothing, and a full bar and
-        /// full charges would only waste the potion.</summary>
+        /// <summary>Whether drinking does anything: a fallen hero drinks nothing but a Revive Potion, a
+        /// standing one never needs that, and a full bar and full charges would only waste the potion.</summary>
         public static bool Helps(ItemSO item, bool alive, int health, int maxHealth, bool chargesSpent)
         {
+            if (Revives(item))
+            {
+                return !alive;
+            }
             return alive && ((Heals(item) && health < maxHealth) || (RestoresCharges(item) && chargesSpent));
         }
     }

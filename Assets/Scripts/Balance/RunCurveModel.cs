@@ -319,7 +319,8 @@ namespace Assets.Scripts.Balance
                     ? party
                     : PartyBaseline.Build(roster,
                         h => Mathf.FloorToInt(spendable.TryGetValue(h, out var xp) ? xp : 0f),
-                        party.GearLookup, party.PotionItem, party.PotionCount, null, party.PotionHealBonus);
+                        party.GearLookup, party.PotionItem, party.PotionCount, null, party.PotionHealBonus)
+                        .WithRevives(party.ReviveCount, party.RevivePercent);
 
                 var level = BuildLevel(i, entry, levelParty, rules, fear);
                 level.RescuedHere = entry.RescueHero;

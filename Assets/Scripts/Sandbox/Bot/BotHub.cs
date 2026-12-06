@@ -8,6 +8,7 @@ using Assets.Scripts.Hub;
 using Assets.Scripts.IO;
 using Assets.Scripts.Items;
 using Assets.Scripts.Progression;
+using Assets.Scripts.Rooms;
 using Assets.Scripts.UnitStats;
 using UnityEngine;
 
@@ -18,7 +19,11 @@ namespace Assets.Scripts.Sandbox.Bot
     /// everyone the party cap allows, buys and wears gear, spends XP the way the balance model does
     /// (<c>SphereGridOps.GreedySpend</c>), and points the run save at the next run.
     ///
-    /// <para><b>Not played:</b> combo upgrades, the potion belt and swapping abilities by hand.</para>
+    /// <para><b>The Revive Potion comes first</b> (2026-12-06): the Merchant's upgrade that teaches it is
+    /// bought before anything else the moment the gold and materials are there, and the potion is packed
+    /// into a free belt slot. The rest of the belt is not played.</para>
+    ///
+    /// <para><b>Not played:</b> combo upgrades, the rest of the potion belt and swapping abilities by hand.</para>
     /// </summary>
     public static class BotHub
     {
@@ -27,11 +32,15 @@ namespace Assets.Scripts.Sandbox.Bot
             var hub = UnityEngine.Resources.Load<HubSO>(HubSO.ResourcePath);
             int goldForGear = Mathf.RoundToInt(MetaProgressManager.Instance.Gold * profile.GearGoldShare);
 
+            UnlockRevive(hub, visit);
             Build(hub, profile, visit, MetaProgressManager.Instance.Gold - goldForGear);
             if (IsBuilt(hub, HubService.Tavern))
             {
                 Quests(roster, visit);
+                // A quest may just have paid the Merchant's material.
+                UnlockRevive(hub, visit);
             }
+            PackRevive(visit);
             var heroes = Field(roster);
             if (IsBuilt(hub, HubService.Forge))
             {
@@ -147,6 +156,92 @@ namespace Assets.Scripts.Sandbox.Bot
         {
             var progress = HubState.Progress();
             return hub.Buildings.Any(b => b != null && b.Service == service && BuildingOps.IsBuilt(b, progress));
+        }
+
+        /// <summary>The belt type the Merchant teaches the Revive Potion through, or null.</summary>
+        private static BeltPotionType ReviveType()
+        {
+            var belt = PotionBeltSO.Load();
+            return belt?.Types.FirstOrDefault(t => t != null && t.Potion != null
+                && PotionUse.Revives(t.Potion) && PotionBeltOps.TaughtByMerchant(t));
+        }
+
+        /// <summary>
+        /// Raises the Merchant to the level that teaches the Revive Potion, ahead of every other building
+        /// and out of the whole purse rather than the buildings' share: the priority the owner asked for.
+        /// Stops at the first rung it cannot pay, and says which part was short.
+        /// </summary>
+        private static void UnlockRevive(HubSO hub, BotHubVisit visit)
+        {
+            var type = ReviveType();
+            if (type == null || PotionBeltState.Unlocked(type))
+            {
+                return;
+            }
+            var merchant = hub.Find(HubService.Merchant);
+            if (merchant == null || !IsBuilt(hub, HubService.Merchant))
+            {
+                visit.Revive = "no merchant";
+                return;
+            }
+            while (!PotionBeltState.Unlocked(type))
+            {
+                var progress = HubState.Progress();
+                int level = BuildingOps.LevelOf(merchant, progress);
+                int next = BuildingOps.NextLevel(merchant, progress);
+                if (next <= level || !BuildingOps.CanUpgrade(merchant, progress))
+                {
+                    visit.Revive = $"merchant {level}/{type.UnlockedAtMerchantLevel}: locked";
+                    return;
+                }
+                int cost = BuildingOps.UpgradeCost(merchant, progress);
+                var materials = BuildingOps.UpgradeMaterials(merchant, progress);
+                if (!InventoryManager.Instance.CanAfford(materials))
+                {
+                    visit.Revive = $"merchant {level}/{type.UnlockedAtMerchantLevel}: materials";
+                    return;
+                }
+                if (MetaProgressManager.Instance.Gold < cost)
+                {
+                    visit.Revive = $"merchant {level}/{type.UnlockedAtMerchantLevel}: gold";
+                    return;
+                }
+                if (!MetaProgressManager.Instance.TrySpendGold(cost, EconomySource.Building)
+                    || (materials.Count > 0 && !InventoryManager.Instance.SpendMaterials(materials)))
+                {
+                    return;
+                }
+                MetaProgressManager.Instance.SetBuildingLevel(merchant.SaveKey, next);
+                MetaProgressManager.Instance.SetShopStock(MerchantUI.GenerateStock(MerchantUI.StockSizeFor(next), next));
+                visit.Built = string.IsNullOrEmpty(visit.Built) ? merchant.SaveKey + " " + next : visit.Built + ", " + merchant.SaveKey + " " + next;
+            }
+            visit.Revive = "known";
+        }
+
+        /// <summary>Puts a known Revive Potion into the first empty belt slot, so the next run stocks it.
+        /// A full belt is left as it is: the bot does not choose between potions.</summary>
+        private static void PackRevive(BotHubVisit visit)
+        {
+            var belt = PotionBeltSO.Load();
+            var type = ReviveType();
+            if (belt == null || type == null || !PotionBeltState.Unlocked(type))
+            {
+                return;
+            }
+            var loadout = PotionBeltState.Loadout(belt);
+            if (loadout.Contains(type.Key))
+            {
+                visit.Revive = "packed";
+                return;
+            }
+            int free = loadout.IndexOf(PotionBeltOps.Empty);
+            if (free < 0)
+            {
+                visit.Revive = "known, belt full";
+                return;
+            }
+            PotionBeltState.SetLoadout(PotionBeltOps.Assign(loadout, free, type.Key));
+            visit.Revive = "packed";
         }
 
         private static void Build(HubSO hub, BotProfile profile, BotHubVisit visit, int goldForBuildings)

@@ -158,6 +158,12 @@ Hard-won gotchas (each cost a failed compile until learned):
     The old workaround still has a use: to check only the balance findings without a test run, call
     `BalanceAnalyzer.Analyze` directly and evaluate `BalanceRegressionTests`' predicates against the
     returned `report.Issues`. (See `Assets/Scripts/Balance/CLAUDE.md`.)
+
+    **A long command blocks the editor, and the owner with it.** A `RunCommand` runs on Unity's main
+    thread; the MCP stops waiting after 30 minutes but Unity carries on, so every later call queues behind
+    it and the owner can't use the editor. **The full simulated Balance Analyzer is one such command: never
+    run it unless the owner asks for it** (owner, 2026-12-06; `Assets/Scripts/Balance/CLAUDE.md`, top). Keep a
+    command to a few minutes; split or shrink anything bigger and say how long it will take before you start it.
 13. **To A/B a ScriptableObject value without touching the asset**, `Object.Instantiate` it, mutate
     the clone, swap it into the input (e.g. `BalanceInput.Heroes`), analyse, then
     `Object.DestroyImmediate` the clone. Mutating the asset instance returned by

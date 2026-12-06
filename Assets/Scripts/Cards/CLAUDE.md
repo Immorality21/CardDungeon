@@ -539,6 +539,10 @@ Two consequences worth holding on to:
   a **special-attack summon** (`SummonOps.NeedsTarget`, the summon list asks, dimmed "nobody fallen"), and a
   **party-replacing summon's ability** (a hero revived while the party is replaced waits off the stage and
   returns with it). Enemies cannot revive: a fallen enemy is paid out and removed (`EnemyMagicPlan`).
+  **The Revive Potion** *(2026-12-06)* shares the stand-up step: `ReviveEffectExecutor.StandUp` (clean, bar
+  set through `HealthOps`, `UnitRevived` raised) is called by the effect, by the fight's Item command
+  (`CombatManager.DrinkRevive`, aimed through `GetFallenHeroes`, the item row greys "nobody fallen") and by
+  the walking party's potion window (no fight, so no trackers or event).
 - **The Paladin's Divine Intervention** *(2026-10-10)*: two effect types. **`Intercept`** - the caster
   covers each ally target (`GuardTable.Cover`: single-target blows land on the caster until the caster's
   next turn) and takes `Power`% less from every hit for a turn. **`Retaliate`** - arms

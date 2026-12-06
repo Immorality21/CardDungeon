@@ -179,6 +179,23 @@ namespace Tests.EditMode
                 + "potions are being refilled per room.");
         }
 
+        /// <summary>A Revive Potion stands the fallen hero back up, once: it is a run resource like the
+        /// belt, never refilled per room, and it can only make deaths rarer.</summary>
+        [Test]
+        public void RunFloor_RevivePotion_StandsTheFallenUpOnce()
+        {
+            var without = EncounterSimulator.RunFloor(DeathSpiralParty(), DeathSpiralRooms(), Settings(policy: SimPolicy.Adaptive));
+            var settings = Settings(policy: SimPolicy.Adaptive);
+            settings.ReviveCount = 1;
+            settings.RevivePercent = 100;
+            var with = EncounterSimulator.RunFloor(DeathSpiralParty(), DeathSpiralRooms(), settings);
+
+            Assert.AreEqual(0f, without.AverageRevivesUsed, "Nothing to revive with.");
+            Assert.Greater(with.AverageRevivesUsed, 0f, "The glass hero falls, and the potion is used on them.");
+            Assert.LessOrEqual(with.AverageRevivesUsed, 1f, "One potion, one revive, however many rooms.");
+            Assert.LessOrEqual(with.AverageHeroDeaths, without.AverageHeroDeaths);
+        }
+
         /// <summary>A refuge hands health back mid-floor, so it must move the outcome.</summary>
         [Test]
         public void RunFloor_RefugeHealsBetweenRooms()

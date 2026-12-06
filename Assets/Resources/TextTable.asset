@@ -1621,6 +1621,16 @@ MonoBehaviour:
     - Antidote Salve
     Reviewed: 0
     Note: 
+  - Key: item.revive-potion.name
+    Values:
+    - Revive Potion
+    Reviewed: 0
+    Note: 
+  - Key: item.revive-potion.description
+    Values:
+    - Smells of smoke and morning. Poured on the fallen, it gets them back on their feet.
+    Reviewed: 0
+    Note: 
   - Key: item.arcane-circlet.name
     Values:
     - Arcane Circlet
@@ -3396,7 +3406,8 @@ MonoBehaviour:
     Note: 
   - Key: building.merchant.level-2.grant
     Values:
-    - Six pieces of gear on the shelves, freshly stocked the day it opens.
+    - Six pieces of gear on the shelves, freshly stocked the day it opens, and the
+      Revive Potion for your belt.
     Reviewed: 0
     Note: 
   - Key: building.merchant.level-3.grant
@@ -4136,6 +4147,11 @@ MonoBehaviour:
   - Key: potion.elixir.name
     Values:
     - Elixir
+    Reviewed: 0
+    Note: 
+  - Key: potion.revive.name
+    Values:
+    - Revive
     Reviewed: 0
     Note: 
   - Key: modifier.hardened-foes.name
@@ -7743,6 +7759,11 @@ MonoBehaviour:
     - Cures burning, poison, bleeding, freezing, slow and silence.
     Reviewed: 0
     Note: CureStatus consumable effect
+  - Key: items.consumable.revive
+    Values:
+    - Revives a fallen hero at {percent}% health.
+    Reviewed: 0
+    Note: 
   - Key: items.consumable.one-charge
     Values:
     - 1 ability charge
@@ -8585,6 +8606,16 @@ MonoBehaviour:
     - A new potion
     Reviewed: 0
     Note: belt recipe offer subtitle
+  - Key: hub.merchant.belt.locked-hint
+    Values:
+    - The Merchant learns it at level {level}
+    Reviewed: 0
+    Note: 
+  - Key: hub.merchant.belt.locked-action
+    Values:
+    - Not known yet
+    Reviewed: 0
+    Note: 
   - Key: hub.merchant.belt.capacity-change
     Values:
     - "{now} \u2192 {next} per level"

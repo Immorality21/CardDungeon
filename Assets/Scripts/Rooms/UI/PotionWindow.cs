@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Assets.Scripts.Audio;
 using Assets.Scripts.Cards;
+using Assets.Scripts.Cards.Effects;
 using Assets.Scripts.Combat;
 using Assets.Scripts.Dungeon;
 using Assets.Scripts.Heroes;
@@ -169,15 +170,32 @@ namespace Assets.Scripts.Rooms.UI
             ShowPotions();
         }
 
-        /// <summary>The drink itself: spends the potion and applies it. False when none is left.</summary>
+        /// <summary>The drink itself: spends the potion and applies it. False when none is left, or when it
+        /// would do nothing (a Revive Potion on a standing hero).</summary>
         public static bool DrinkNow(ItemSO item, Hero hero)
         {
+            if (PotionUse.Revives(item) && hero.IsAlive)
+            {
+                return false;
+            }
             if (!InventoryManager.Instance.TryConsume(item.Key))
             {
                 return false;
             }
 
             CombatAudio.Play(CombatSound.ItemUse);
+            if (PotionUse.Revives(item))
+            {
+                // Out of a fight there is no clock or stage to put them back on: the bar is enough, and
+                // the next fight places every standing hero. Up from where they lay: the idle loop runs again.
+                ReviveEffectExecutor.StandUp(hero, PotionUse.ReviveHealth(item, hero), hero, null, null);
+                var animator = hero.GetComponent<SpriteAnimator>();
+                if (animator != null)
+                {
+                    animator.Resume();
+                }
+                CombatAudio.Play(CombatSound.Heal);
+            }
             if (PotionUse.Heals(item))
             {
                 HealthOps.Heal(hero, PotionUse.HealAmount(item, hero), new HealthSource(hero, HealthCause.Item), null);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Assets.Scripts.Cards;
 using Assets.Scripts.Cards.Buffs;
+using Assets.Scripts.Cards.Effects;
 using Assets.Scripts.Combat;
 using Assets.Scripts.Enemies;
 using Assets.Scripts.Enemies.Behaviors;
@@ -49,6 +50,13 @@ namespace Assets.Scripts.Balance
         /// <summary>Potions kept for the floors ahead (<c>PotionUse.MayDrink</c>).</summary>
         public int PotionReserve;
 
+        /// <summary>Revive Potions carried (2026-12-06). The Adaptive policy pours one on the first hero
+        /// to fall, in a fight or between rooms: there is no reserve, a fallen hero is the emergency.</summary>
+        public int ReviveCount;
+
+        /// <summary>Share of max health a Revive Potion stands a hero up with, in whole percent.</summary>
+        public int RevivePercent;
+
         /// <summary>Off to measure what Ultras are worth to a floor.</summary>
         public bool UseUltras = true;
 
@@ -71,6 +79,7 @@ namespace Assets.Scripts.Balance
         public float AverageEndHealthFraction;   // over winning trials
         public float AverageHeroDeaths;
         public float AveragePotionsUsed;
+        public float AverageRevivesUsed;
         public float AverageCastsUsed;
         public float AverageSummonsUsed;
 
@@ -138,6 +147,7 @@ namespace Assets.Scripts.Balance
             float endHealthTotal = 0f;
             float deathTotal = 0f;
             float potionTotal = 0f;
+            float reviveTotal = 0f;
             float castTotal = 0f;
             float summonTotal = 0f;
 
@@ -152,6 +162,7 @@ namespace Assets.Scripts.Balance
                     turnTotal += result.Turns;
                     deathTotal += result.HeroDeaths;
                     potionTotal += result.PotionsUsed;
+                    reviveTotal += result.RevivesUsed;
                     castTotal += result.Casts;
 
                     if (result.Stalemate)
@@ -175,6 +186,7 @@ namespace Assets.Scripts.Balance
                 outcome.AverageTurns = turnTotal / outcome.Trials;
                 outcome.AverageHeroDeaths = deathTotal / outcome.Trials;
                 outcome.AveragePotionsUsed = potionTotal / outcome.Trials;
+                outcome.AverageRevivesUsed = reviveTotal / outcome.Trials;
                 outcome.AverageCastsUsed = castTotal / outcome.Trials;
                 outcome.AverageSummonsUsed = summonTotal / outcome.Trials;
             }
@@ -200,6 +212,8 @@ namespace Assets.Scripts.Balance
                     Policy = policy,
                     PotionCount = settings.PotionCount,
                     PotionHealAmount = settings.PotionHealAmount,
+                    ReviveCount = settings.ReviveCount,
+                    RevivePercent = settings.RevivePercent,
                     Combos = settings.Combos,
                     HealThreshold = settings.HealThreshold,
                     UseSummons = settings.UseSummons
@@ -221,6 +235,11 @@ namespace Assets.Scripts.Balance
             public int Ultras;
             public float EndHealthFraction;
 
+            /// <summary>Revive Potions in hand: set by the caller before the fight, read back after it
+            /// (a floor carries what is left to the next room).</summary>
+            public int RevivesLeft;
+            public int RevivesUsed;
+
             /// <summary>Set by the encounter loop so scoring does not have to re-walk the enemies.</summary>
             public bool EnemiesAlive;
         }
@@ -229,7 +248,7 @@ namespace Assets.Scripts.Balance
         {
             var heroes = party.CloneUnits();
             int potionsLeft = settings.PotionCount;
-            var result = new TrialResult();
+            var result = new TrialResult { RevivesLeft = settings.ReviveCount };
             RunEncounter(heroes, enemyTemplates, settings, ref potionsLeft, result, settings.UseSummons);
             ScoreEncounter(heroes, result);
             return result;
@@ -891,6 +910,7 @@ namespace Assets.Scripts.Balance
             public float AverageRoomsCleared;
             public float AverageHeroDeaths;
             public float AveragePotionsUsed;
+            public float AverageRevivesUsed;
             public float AverageCastsUsed;
             public float AverageSummonsUsed;
 
@@ -918,10 +938,12 @@ namespace Assets.Scripts.Balance
         /// first fights. Three things only a floor can see:</para>
         /// <list type="bullet">
         /// <item><b>Attrition compounds.</b> Room 3 is fought on what rooms 1 and 2 left.</item>
-        /// <item><b>Nothing revives.</b> There is no revive item, spell or between-room recovery in the
-        /// game - <c>Party.HealAll</c> fires only on a run's first floor - so a hero downed in
-        /// room 2 is gone for the rest of the floor, and the party gets weaker as the floor gets
-        /// harder. That death spiral is the actual failure mode, and it is invisible per room.</item>
+        /// <item><b>Revives are scarce.</b> Only a Revive spell, or the Revive Potion the belt carries
+        /// (<see cref="SimSettings.ReviveCount"/>, a run resource), stands a hero back up -
+        /// <c>Party.HealAll</c> fires only on a run's first floor and a refuge revives nobody - so once
+        /// those are spent a hero downed in room 2 is gone for the rest of the floor, and the party gets
+        /// weaker as the floor gets harder. That death spiral is the actual failure mode, and it is
+        /// invisible per room.</item>
         /// <item><b>The potion belt is finite.</b> Per encounter it is effectively multiplied by the
         /// room count.</item>
         /// </list>
@@ -949,6 +971,7 @@ namespace Assets.Scripts.Balance
             float endHealthTotal = 0f;
             float deathTotal = 0f;
             float potionTotal = 0f;
+            float reviveTotal = 0f;
             float castTotal = 0f;
             float clearedTotal = 0f;
             float summonTotal = 0f;
@@ -964,6 +987,7 @@ namespace Assets.Scripts.Balance
                     outcome.Trials++;
                     turnTotal += floor.Turns;
                     potionTotal += floor.PotionsUsed;
+                    reviveTotal += floor.RevivesUsed;
                     castTotal += floor.Casts;
                     summonTotal += floor.Summons;
                     ultraTotal += floor.Ultras;
@@ -994,6 +1018,7 @@ namespace Assets.Scripts.Balance
             {
                 outcome.AverageTurns = turnTotal / outcome.Trials;
                 outcome.AveragePotionsUsed = potionTotal / outcome.Trials;
+                outcome.AverageRevivesUsed = reviveTotal / outcome.Trials;
                 outcome.AverageCastsUsed = castTotal / outcome.Trials;
                 outcome.AverageRoomsCleared = clearedTotal / outcome.Trials;
                 outcome.AverageSummonsUsed = summonTotal / outcome.Trials;
@@ -1027,6 +1052,8 @@ namespace Assets.Scripts.Balance
                     Policy = policy,
                     PotionCount = settings.PotionCount,
                     PotionHealAmount = settings.PotionHealAmount,
+                    ReviveCount = settings.ReviveCount,
+                    RevivePercent = settings.RevivePercent,
                     Combos = settings.Combos,
                     HealThreshold = settings.HealThreshold,
                     PotionReserve = settings.PotionReserve,
@@ -1051,6 +1078,7 @@ namespace Assets.Scripts.Balance
             public int RoomsCleared;
             public int Turns;
             public int PotionsUsed;
+            public int RevivesUsed;
             public int Casts;
             public int Summons;
             public int Ultras;
@@ -1081,6 +1109,7 @@ namespace Assets.Scripts.Balance
             WoundTo(heroes, settings.StartHealthFraction);
 
             int potionsLeft = settings.PotionCount;
+            int revivesLeft = settings.ReviveCount;
 
             // A summon's charge is held for the floor's hardest room (section 4b) - the boss room
             // when there is one. Competent play saves the one big button for the fight that needs it.
@@ -1099,11 +1128,13 @@ namespace Assets.Scripts.Balance
                     continue;
                 }
 
-                var step = new TrialResult();
+                var step = new TrialResult { RevivesLeft = revivesLeft };
                 RunEncounter(heroes, room, settings, ref potionsLeft, step, i == summonRoom);
+                revivesLeft = step.RevivesLeft;
 
                 trial.Turns += step.Turns;
                 trial.PotionsUsed += step.PotionsUsed;
+                trial.RevivesUsed += step.RevivesUsed;
                 trial.Casts += step.Casts;
                 trial.Summons += step.Summons;
                 trial.Ultras += step.Ultras;
@@ -1133,6 +1164,7 @@ namespace Assets.Scripts.Balance
 
                 if (settings.Policy == SimPolicy.Adaptive)
                 {
+                    ReviveBetweenRooms(heroes, settings, ref revivesLeft, trial);
                     DrinkBetweenRooms(heroes, settings, ref potionsLeft, trial);
                 }
             }
@@ -1224,6 +1256,27 @@ namespace Assets.Scripts.Balance
         {
             return settings.PotionHealAmount > 0
                 && PotionUse.MayDrink(potionsLeft, settings.PotionReserve, HealthFraction(wounded));
+        }
+
+        /// <summary>Between rooms the walking party's Revive Potion reaches anyone still down - one who
+        /// fell before a fight's own revive could reach them (<c>PotionWindow</c>).</summary>
+        private static void ReviveBetweenRooms(List<SimUnit> heroes, FloorSimSettings settings, ref int revivesLeft,
+            FloorTrial trial)
+        {
+            foreach (var hero in heroes)
+            {
+                if (revivesLeft <= 0)
+                {
+                    return;
+                }
+                if (hero == null || hero.IsAlive)
+                {
+                    continue;
+                }
+                revivesLeft--;
+                trial.RevivesUsed++;
+                ReviveEffectExecutor.StandUp(hero, ReviveEffectExecutor.HealthFor(hero, settings.RevivePercent), hero, null, null);
+            }
         }
 
         /// <summary>Between rooms a potion costs no turn, so the wounded drink there before the next
@@ -1406,6 +1459,20 @@ namespace Assets.Scripts.Balance
                         : new List<ICombatUnit> { fallen[0] };
                     resolver.Execute(new SpellcastAction { Magic = reviveSlot.Magic, Caster = hero, Targets = targets },
                         buffTracker, tagTracker, comboDetector, 0, 0, null);
+                    return;
+                }
+            }
+
+            // No Revive spell to hand: a Revive Potion on the first of the fallen, as the bot does.
+            if (settings.Policy == SimPolicy.Adaptive && result.RevivesLeft > 0 && resolver.FallenAllies != null)
+            {
+                var fallen = resolver.FallenAllies(hero);
+                if (fallen.Count > 0)
+                {
+                    result.RevivesLeft--;
+                    result.RevivesUsed++;
+                    ReviveEffectExecutor.StandUp(fallen[0], ReviveEffectExecutor.HealthFor(fallen[0], settings.RevivePercent),
+                        hero, buffTracker, buffTracker.Events);
                     return;
                 }
             }

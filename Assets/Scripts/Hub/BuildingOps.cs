@@ -185,6 +185,40 @@ namespace Assets.Scripts.Hub
         }
 
         /// <summary>
+        /// Whether <paramref name="building"/> can be raised to <paramref name="level"/> with only the
+        /// materials <paramref name="obtainable"/> says can be had: its placement and every upgrade rung up
+        /// to that level. Gold and run gates are ignored - the balance model's generous reading of when a
+        /// player could have it (the Merchant's level 2 teaches the Revive Potion).
+        /// </summary>
+        public static bool MaterialsReachable(BuildingSO building, int level, System.Func<Items.ItemSO, bool> obtainable)
+        {
+            if (building == null || obtainable == null || level > building.MaxLevel)
+            {
+                return false;
+            }
+            var lines = new List<Items.MaterialCost>();
+            if (!building.PlacedByDefault && building.PlacementCost != null)
+            {
+                lines.AddRange(building.PlacementCost);
+            }
+            for (int rung = 0; rung < level - 1 && building.UpgradeMaterials != null && rung < building.UpgradeMaterials.Count; rung++)
+            {
+                if (building.UpgradeMaterials[rung] != null && building.UpgradeMaterials[rung].Materials != null)
+                {
+                    lines.AddRange(building.UpgradeMaterials[rung].Materials);
+                }
+            }
+            foreach (var line in lines)
+            {
+                if (line != null && line.IsValid && !obtainable(line.Material))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
         /// What <paramref name="level"/> grants, in the player's words, or empty when the lot does
         /// not say. Authored on the building (<see cref="BuildingSO.LevelGrants"/>) rather than
         /// derived, because what a level means is different for every service and the town renderer

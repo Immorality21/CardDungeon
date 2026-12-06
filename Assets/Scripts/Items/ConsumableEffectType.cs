@@ -28,6 +28,14 @@ namespace Assets.Scripts.Items
         RestoreCharge = 2,
 
         /// <summary>Heals like <see cref="RestoreHealth"/> and restores charges like <see cref="RestoreCharge"/> - the Elixir.</summary>
-        HealAndCharge = 3
+        HealAndCharge = 3,
+
+        /// <summary>
+        /// Stands a fallen hero back up at <c>ItemSO.ConsumablePercent</c> of their max health (at least
+        /// 1) - the Revive Potion (owner, 2026-12-06). Works in a fight, on a hero who fell in that fight,
+        /// and while the party walks, on anyone still down. Only ever aimed at the fallen; on a standing
+        /// hero it does nothing, so it is never offered there.
+        /// </summary>
+        Revive = 4
     }
 }

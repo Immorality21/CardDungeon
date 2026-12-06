@@ -297,6 +297,10 @@ namespace Assets.Scripts.Items
             {
                 return Loc.Get("items.consumable.cure-status");
             }
+            if (item.ConsumableEffect == ConsumableEffectType.Revive)
+            {
+                return Loc.Format("items.consumable.revive", ("percent", Mathf.Max(1, Mathf.RoundToInt(item.ConsumablePercent * 100f))));
+            }
 
             int charges = Mathf.Max(1, item.ConsumableCharges + extraCharges);
             string chargeText = charges == 1 ? Loc.Get("items.consumable.one-charge") : Loc.Format("items.consumable.charges", ("charges", charges));

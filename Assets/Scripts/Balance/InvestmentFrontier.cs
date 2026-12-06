@@ -707,6 +707,8 @@ namespace Assets.Scripts.Balance
                 Policy = source.Policy,
                 PotionCount = source.PotionCount,
                 PotionHealAmount = source.PotionHealAmount,
+                ReviveCount = source.ReviveCount,
+                RevivePercent = source.RevivePercent,
                 Combos = source.Combos,
                 HealThreshold = source.HealThreshold,
                 RestRooms = source.RestRooms,
